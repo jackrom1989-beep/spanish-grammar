@@ -665,7 +665,7 @@ function updateHeaderUI() {
   document.getElementById("reviewNotice").classList.toggle("hidden", !isDone);
 }
 
-// Генератор динамических задач из загруженных слов (spanish-py + spanish-teen)
+// Генератор динамических задач из загруженных слов (с полным переводом на русском)
 function buildDynamicTasksForModule(mod) {
   const generated = [];
   if (!externalDict.length) return generated;
@@ -676,78 +676,92 @@ function buildDynamicTasksForModule(mod) {
     const firstPart = item.es.split("/")[0].trim();
     const match = firstPart.match(/^(el|la|los|las)\s+([a-záéíóúñ]+)$/i);
     if (match) {
-      nouns.push({ art: match[1].toLowerCase(), word: match[2].toLowerCase(), ru: item.ru.split("/")[0].trim() });
+      nouns.push({
+        art: match[1].toLowerCase(),
+        word: match[2].toLowerCase(),
+        ru: item.ru.split("/")[0].trim()
+      });
     }
   });
 
-  // Перемешиваем слова из словаря
   const shuffledNouns = nouns.sort(() => Math.random() - 0.5);
 
   shuffledNouns.forEach(n => {
     if (mod === "m1") {
       generated.push({
         key: "m1_" + n.word,
-        prompt: "Поставь конкретный артикль (el/la/los/las): ___ " + n.word + " (" + n.ru + ")",
+        prompt: "Поставь конкретный артикль (el/la/los/las): ___ " + n.word + " — «" + n.ru + "»",
         es: n.art + " " + n.word,
-        note: "Из вашего словаря: " + n.art + " " + n.word
+        ruFull: n.ru,
+        note: "Перевод: «" + n.ru + "» (" + n.art + " " + n.word + ")"
       });
     } else if (mod === "m2") {
       const isFem = n.art === "la" || n.art === "las";
       const isPl = n.art === "los" || n.art === "las";
       const adj = isFem ? (isPl ? "nuevas" : "nueva") : (isPl ? "nuevos" : "nuevo");
+      const ruPrefix = isPl ? "Новые: " : (isFem ? "Новая: " : "Новый: ");
       generated.push({
         key: "m2_" + n.word,
-        prompt: "Согласуй слово «новый» (nuevo): " + n.art + " " + n.word + " ___ (" + n.ru + ")",
+        prompt: "Согласуй «новый» (nuevo): " + n.art + " " + n.word + " ___ (" + ruPrefix + n.ru + ")",
         es: n.art + " " + n.word + " " + adj,
-        note: "Род и число по артиклю «" + n.art + "» → " + adj
+        ruFull: ruPrefix + n.ru,
+        note: "Перевод: «" + ruPrefix + n.ru + "» (по артиклю «" + n.art + "» → " + adj + ")"
       });
     } else if (mod === "m5") {
       const isPl = n.art === "los" || n.art === "las";
       const verb = isPl ? "están" : "está";
       const adj = (n.art === "la" || n.art === "las") ? (isPl ? "listas" : "lista") : (isPl ? "listos" : "listo");
+      const ruState = isPl ? "готовы" : "готов(а)";
       generated.push({
         key: "m5_" + n.word,
-        prompt: "Вставь форму estar (готовый сейчас): " + n.art + " " + n.word + " ___ " + adj + " (" + n.ru + ")",
+        prompt: "Вставь estar («" + n.ru + " — " + ruState + "»): " + n.art + " " + n.word + " ___ " + adj,
         es: n.art + " " + n.word + " " + verb + " " + adj,
-        note: "Временное состояние готовности → " + verb
+        ruFull: n.ru + " — " + ruState,
+        note: "Перевод: «" + n.ru + " — " + ruState + "» (состояние → " + verb + ")"
       });
     } else if (mod === "m6") {
       if (n.art === "el") {
         generated.push({
           key: "m6_" + n.word,
-          prompt: "Направление (a + el = al): Voy ___ " + n.word + " (" + n.ru + ")",
+          prompt: "Направление (a + el = al): Voy ___ " + n.word + " (Иду/еду к: «" + n.ru + "»)",
           es: "voy al " + n.word,
-          note: "Слияние a + el → al"
+          ruFull: "Иду / еду в (к): " + n.ru,
+          note: "Перевод: «Иду / еду в (к): " + n.ru + "» (слияние a + el → al)"
         });
       } else if (n.art === "la") {
         generated.push({
           key: "m6_" + n.word,
-          prompt: "Направление (ж.р.): Voy ___ " + n.word + " (" + n.ru + ")",
+          prompt: "Направление (ж.р.): Voy ___ " + n.word + " (Иду/еду в: «" + n.ru + "»)",
           es: "voy a la " + n.word,
-          note: "Перед la не сливается → a la"
+          ruFull: "Иду / еду в (на): " + n.ru,
+          note: "Перевод: «Иду / еду в (на): " + n.ru + "» (перед la не сливается)"
         });
       }
     } else if (mod === "m10") {
       const poss = n.art === "el" ? "nuestro" : n.art === "la" ? "nuestra" : n.art === "los" ? "nuestros" : "nuestras";
+      const ruPoss = n.art === "el" ? "Наш: " : n.art === "la" ? "Наша: " : "Наши: ";
       generated.push({
         key: "m10_" + n.word,
-        prompt: "Скажи «наш / наша / наши»: ___ " + n.word + " (" + n.ru + ")",
+        prompt: "Переведи «" + ruPoss + n.ru + "»: ___ " + n.word,
         es: poss + " " + n.word,
-        note: "Согласование слова «наш» по роду и числу → " + poss
+        ruFull: ruPoss + n.ru,
+        note: "Перевод: «" + ruPoss + n.ru + "» → " + poss
       });
     } else if (mod === "m16") {
       const isPl = n.art === "los" || n.art === "las";
       const verb = isPl ? "faltan" : "falta";
+      const ruNeed = isPl ? "Нам нужны / не хватает: " : "Нам нужен(а) / не хватает: ";
       generated.push({
         key: "m16_" + n.word,
-        prompt: "Скажи «нам не хватает / нужен»: Nos ___ " + n.art + " " + n.word + " (" + n.ru + ")",
+        prompt: "Переведи «" + ruNeed + n.ru + "»: Nos ___ " + n.art + " " + n.word,
         es: "nos " + verb + " " + n.art + " " + n.word,
-        note: (isPl ? "Мн.ч. → faltan" : "Ед.ч. → falta")
+        ruFull: ruNeed + n.ru,
+        note: "Перевод: «" + ruNeed + n.ru + "» (" + (isPl ? "мн.ч. → faltan" : "ед.ч. → falta") + ")"
       });
     }
   });
 
-  // Для остальных модулей подмешиваем живые фразы из словарей, содержащие нужные грамматические маркеры
+  // Подмешиваем живые фразы из словарей с русским переводом
   const markers = {
     m3: /\b(tenés|podés|querés|sabés|jugás|grabás|vivís|vas|sos)\b/i,
     m4: /\b(mirá|decime|pasame|mandame|probá|agregame|seguí|doblá|vení|elegí|poné)\b/i,
@@ -770,18 +784,21 @@ function buildDynamicTasksForModule(mod) {
       .filter(w => w.type === "phrase" && markers[mod].test(w.es) && w.es.length <= 75)
       .sort(() => Math.random() - 0.5);
 
-    matchingPhrases.forEach((p, i) => {
+    matchingPhrases.forEach(p => {
       generated.push({
         key: mod + "_phr_" + normalize(p.es),
-        prompt: "Переведи живую фразу: «" + p.ru + "»",
+        prompt: "Переведи на испанский: «" + p.ru + "»",
         es: p.es,
-        note: p.note || "Фраза из вашего словаря"
+        ruFull: p.ru,
+        note: "Перевод: «" + p.ru + "»" + (p.note ? " (" + p.note + ")" : "")
       });
     });
   }
 
   return generated;
 }
+
+
 
 function build30Session(mod) {
   const core = (CORE_TASKS[mod] || []).map((t, i) => ({ ...t, key: mod + "_core_" + i }));
