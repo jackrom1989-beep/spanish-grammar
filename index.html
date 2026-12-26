@@ -670,7 +670,6 @@ function buildDynamicTasksForModule(mod) {
   const generated = [];
   if (!externalDict.length) return generated;
 
-  // Извлекаем чистые существительные с артиклями (el/la/los/las + слово)
   const nouns = [];
   externalDict.forEach(item => {
     const firstPart = item.es.split("/")[0].trim();
@@ -690,22 +689,20 @@ function buildDynamicTasksForModule(mod) {
     if (mod === "m1") {
       generated.push({
         key: "m1_" + n.word,
-        prompt: "Поставь конкретный артикль (el/la/los/las): ___ " + n.word + " — «" + n.ru + "»",
+        prompt: "Артикль (el/la/los/las): ___ " + n.word + "\nПеревод: «" + n.ru + "»",
         es: n.art + " " + n.word,
-        ruFull: n.ru,
         note: "Перевод: «" + n.ru + "» (" + n.art + " " + n.word + ")"
       });
     } else if (mod === "m2") {
       const isFem = n.art === "la" || n.art === "las";
       const isPl = n.art === "los" || n.art === "las";
       const adj = isFem ? (isPl ? "nuevas" : "nueva") : (isPl ? "nuevos" : "nuevo");
-      const ruPrefix = isPl ? "Новые: " : (isFem ? "Новая: " : "Новый: ");
+      const ruPrefix = isPl ? "Новые " : (isFem ? "Новая " : "Новый ");
       generated.push({
         key: "m2_" + n.word,
-        prompt: "Согласуй «новый» (nuevo): " + n.art + " " + n.word + " ___ (" + ruPrefix + n.ru + ")",
+        prompt: "Согласуй «новый» (nuevo): " + n.art + " " + n.word + " ___\nПеревод: «" + ruPrefix + n.ru.toLowerCase() + "»",
         es: n.art + " " + n.word + " " + adj,
-        ruFull: ruPrefix + n.ru,
-        note: "Перевод: «" + ruPrefix + n.ru + "» (по артиклю «" + n.art + "» → " + adj + ")"
+        note: "Перевод: «" + ruPrefix + n.ru.toLowerCase() + "» (по артиклю «" + n.art + "» → " + adj + ")"
       });
     } else if (mod === "m5") {
       const isPl = n.art === "los" || n.art === "las";
@@ -714,38 +711,34 @@ function buildDynamicTasksForModule(mod) {
       const ruState = isPl ? "готовы" : "готов(а)";
       generated.push({
         key: "m5_" + n.word,
-        prompt: "Вставь estar («" + n.ru + " — " + ruState + "»): " + n.art + " " + n.word + " ___ " + adj,
+        prompt: "Вставь estar: " + n.art + " " + n.word + " ___ " + adj + "\nПеревод: «" + n.ru + " — " + ruState + "»",
         es: n.art + " " + n.word + " " + verb + " " + adj,
-        ruFull: n.ru + " — " + ruState,
         note: "Перевод: «" + n.ru + " — " + ruState + "» (состояние → " + verb + ")"
       });
     } else if (mod === "m6") {
       if (n.art === "el") {
         generated.push({
           key: "m6_" + n.word,
-          prompt: "Направление (a + el = al): Voy ___ " + n.word + " (Иду/еду к: «" + n.ru + "»)",
+          prompt: "Направление (a + el = al): Voy ___ " + n.word + "\nПеревод: «Иду / еду в (к): " + n.ru.toLowerCase() + "»",
           es: "voy al " + n.word,
-          ruFull: "Иду / еду в (к): " + n.ru,
-          note: "Перевод: «Иду / еду в (к): " + n.ru + "» (слияние a + el → al)"
+          note: "Перевод: «Иду / еду в (к): " + n.ru.toLowerCase() + "» (слияние a + el → al)"
         });
       } else if (n.art === "la") {
         generated.push({
           key: "m6_" + n.word,
-          prompt: "Направление (ж.р.): Voy ___ " + n.word + " (Иду/еду в: «" + n.ru + "»)",
+          prompt: "Направление (ж.р.): Voy ___ " + n.word + "\nПеревод: «Иду / еду в (на): " + n.ru.toLowerCase() + "»",
           es: "voy a la " + n.word,
-          ruFull: "Иду / еду в (на): " + n.ru,
-          note: "Перевод: «Иду / еду в (на): " + n.ru + "» (перед la не сливается)"
+          note: "Перевод: «Иду / еду в (на): " + n.ru.toLowerCase() + "» (перед la не сливается)"
         });
       }
     } else if (mod === "m10") {
       const poss = n.art === "el" ? "nuestro" : n.art === "la" ? "nuestra" : n.art === "los" ? "nuestros" : "nuestras";
-      const ruPoss = n.art === "el" ? "Наш: " : n.art === "la" ? "Наша: " : "Наши: ";
+      const ruPoss = n.art === "el" ? "Наш " : n.art === "la" ? "Наша " : "Наши ";
       generated.push({
         key: "m10_" + n.word,
-        prompt: "Переведи «" + ruPoss + n.ru + "»: ___ " + n.word,
+        prompt: "Вставь «наш/наша/наши»: ___ " + n.word + "\nПеревод: «" + ruPoss + n.ru.toLowerCase() + "»",
         es: poss + " " + n.word,
-        ruFull: ruPoss + n.ru,
-        note: "Перевод: «" + ruPoss + n.ru + "» → " + poss
+        note: "Перевод: «" + ruPoss + n.ru.toLowerCase() + "» → " + poss
       });
     } else if (mod === "m16") {
       const isPl = n.art === "los" || n.art === "las";
@@ -753,15 +746,13 @@ function buildDynamicTasksForModule(mod) {
       const ruNeed = isPl ? "Нам нужны / не хватает: " : "Нам нужен(а) / не хватает: ";
       generated.push({
         key: "m16_" + n.word,
-        prompt: "Переведи «" + ruNeed + n.ru + "»: Nos ___ " + n.art + " " + n.word,
+        prompt: "Вставь falta / faltan: Nos ___ " + n.art + " " + n.word + "\nПеревод: «" + ruNeed + n.ru.toLowerCase() + "»",
         es: "nos " + verb + " " + n.art + " " + n.word,
-        ruFull: ruNeed + n.ru,
-        note: "Перевод: «" + ruNeed + n.ru + "» (" + (isPl ? "мн.ч. → faltan" : "ед.ч. → falta") + ")"
+        note: "Перевод: «" + ruNeed + n.ru.toLowerCase() + "» (" + (isPl ? "мн.ч. → faltan" : "ед.ч. → falta") + ")"
       });
     }
   });
 
-  // Подмешиваем живые фразы из словарей с русским переводом
   const markers = {
     m3: /\b(tenés|podés|querés|sabés|jugás|grabás|vivís|vas|sos)\b/i,
     m4: /\b(mirá|decime|pasame|mandame|probá|agregame|seguí|doblá|vení|elegí|poné)\b/i,
@@ -787,10 +778,9 @@ function buildDynamicTasksForModule(mod) {
     matchingPhrases.forEach(p => {
       generated.push({
         key: mod + "_phr_" + normalize(p.es),
-        prompt: "Переведи на испанский: «" + p.ru + "»",
+        prompt: "Переведи на испанский:\n«" + p.ru + "»",
         es: p.es,
-        ruFull: p.ru,
-        note: "Перевод: «" + p.ru + "»" + (p.note ? " (" + p.note + ")" : "")
+        note: "Перевод: «" + p.ru + "»" + (p.note ? " — " + p.note : "")
       });
     });
   }
@@ -798,26 +788,22 @@ function buildDynamicTasksForModule(mod) {
   return generated;
 }
 
-
-
 function build30Session(mod) {
   const core = (CORE_TASKS[mod] || []).map((t, i) => ({ ...t, key: mod + "_core_" + i }));
   const dynamic = buildDynamicTasksForModule(mod);
   const used = new Set(state.usedKeys[mod] || []);
 
-  // Сначала берём те задания, которые ещё не решались в прошлых сессиях
   const freshDynamic = dynamic.filter(d => !used.has(d.key));
   const oldDynamic = dynamic.filter(d => used.has(d.key));
 
-  let combined = [...core, ...freshDynamic];
+  // Ставим свежие задания из вашего словаря первыми, а эталонные добавляем в конец
+  let combined = [...freshDynamic, ...core];
   if (combined.length < 30) {
     combined = [...combined, ...oldDynamic];
   }
-  // Если всё ещё меньше 30 (пока словари не загрузились), дублируем core с перемешиванием
   while (combined.length < 30 && core.length > 0) {
     combined = [...combined, ...core];
   }
-
   return combined.slice(0, 30);
 }
 
@@ -859,12 +845,12 @@ function loadQuestion() {
   document.getElementById("repeatBadge").classList.toggle("hidden", !fromQueue);
   document.getElementById("retypeBox").classList.add("hidden");
   document.getElementById("gramFeedback").className = "feedback";
-
   const inp = document.getElementById("gramInput");
   inp.value = "";
   inp.disabled = false;
   document.getElementById("checkBtn").classList.remove("hidden");
 
+  document.getElementById("gramPrompt").style.whiteSpace = "pre-line";
   document.getElementById("gramPrompt").textContent = currentItem.prompt;
   document.getElementById("gramHint").textContent = "Напиши или продиктуй ответ по-испански (регистр и знаки не важны)";
 
@@ -881,7 +867,6 @@ function checkAnswer() {
 
   const mod = document.getElementById("moduleSelect").value;
   const isOk = normalize(inp.value) === normalize(currentItem.es);
-
   isAnswered = true;
   inp.disabled = true;
   document.getElementById("checkBtn").classList.add("hidden");
@@ -892,7 +877,6 @@ function checkAnswer() {
     else state.stars = Math.max(0, (state.stars || 0) - 1);
   }
 
-  // Запоминаем ключ решённой карточки, чтобы при следующем заходе брать новые слова
   if (currentItem.key) {
     if (!state.usedKeys[mod]) state.usedKeys[mod] = [];
     if (!state.usedKeys[mod].includes(currentItem.key)) {
@@ -912,7 +896,7 @@ function checkAnswer() {
   } else {
     speakText(currentItem.es);
     document.getElementById("retypeBox").classList.remove("hidden");
-    document.getElementById("retypeTarget").textContent = currentItem.es;
+    document.getElementById("retypeTarget").innerHTML = currentItem.es + "<br><span style='font-size:13px; font-weight:600; color:#78350f;'>" + currentItem.note + "</span>";
     const rInp = document.getElementById("retypeInput");
     rInp.value = "";
     rInp.focus();
@@ -934,13 +918,12 @@ function confirmRetype() {
 function nextQuestion() {
   const mod = document.getElementById("moduleSelect").value;
   currentIdx++;
-
   if (currentIdx >= 30 && repeatQueue.length === 0) {
     const acc = Math.round((okCount / (totalCount || 1)) * 100);
     if (acc >= 90) {
       state.completed[mod] = true;
       saveState();
-      alert("🏆 Модуль пройден! Точность " + acc + "%. Можешь переходить к следующему модулю или нажать «Новые 30» для тренировки на новых словах.");
+      alert("🎉 Модуль пройден! Точность " + acc + "%. Можешь переходить к следующему модулю или нажать «Новые 30» для тренировки на новых словах.");
     } else {
       alert("Блок из 30 заданий завершён с точностью " + acc + "%. Для статуса «Завершён» нужно ≥ 90%. Запускаем свежие 30 заданий!");
     }
@@ -949,6 +932,7 @@ function nextQuestion() {
   }
   loadQuestion();
 }
+
 
 // Загрузка локального словаря words.json из этого же репозитория
 fetch("words.json?v=" + Date.now())
