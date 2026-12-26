@@ -950,24 +950,25 @@ function nextQuestion() {
   loadQuestion();
 }
 
-// Автоматическая подгрузка слов из обоих ваших словарей на GitHub (spanish-py + spanish-teen)
-Promise.all([
-  fetch("https://github.io" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
-  fetch("https://github.io" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => [])
-]).then(([pyWords, teenWords]) => {
-  const seen = new Set();
-  [...pyWords, ...teenWords].forEach(w => {
-    if (w && w.es && w.ru) {
-      const k = normalize(w.es);
-      if (!seen.has(k)) {
-        seen.add(k);
-        externalDict.push(w);
+// Загрузка локального словаря words.json из этого же репозитория
+fetch("words.json?v=" + Date.now())
+  .then(r => r.ok ? r.json() : [])
+  .then(localWords => {
+    const seen = new Set();
+    localWords.forEach(w => {
+      if (w && w.es && w.ru) {
+        const k = normalize(w.es);
+        if (!seen.has(k)) {
+          seen.add(k);
+          externalDict.push(w);
+        }
       }
-    }
-  });
-  updateHeaderUI();
-  selectModule();
-});
+    });
+    updateHeaderUI();
+    selectModule();
+  })
+  .catch(() => {});
+
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
