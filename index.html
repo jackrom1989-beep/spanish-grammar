@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Español PY — Grammar Pro (20 Модулей)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      background: #0f172a; color: #fff; padding: 12px 14px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .logo { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .badges-row { display: flex; align-items: center; gap: 6px; }
+    .star-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      font-size: 13px; padding: 4px 10px; border-radius: 99px; font-weight: 800;
+    }
+    .badge-total { background: #1e293b; color: #cbd5e1; font-size: 11px; padding: 4px 8px; border-radius: 8px; font-weight: 700; }
+
+    main { flex: 1; max-width: 600px; width: 100%; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+    }
+    .section-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; gap: 8px;
+    }
+    .banner-open { background: #dbeafe; color: #1e40af; }
+    .banner-done { background: var(--green-bg); color: #15803d; }
+
+    .review-notice {
+      background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    }
+
+    select, input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border);
+      font-size: 15px; font-weight: 600; color: var(--text); background: #fff; outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--primary); }
+
+    .theory-toggle {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #eff6ff; color: #1e40af; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 10px; border: 1px solid #bfdbfe;
+    }
+    .theory-box {
+      background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 14px;
+      border-radius: 8px; font-size: 13px; line-height: 1.55; margin-bottom: 12px; color: #1e293b;
+    }
+    .theory-box h4 { margin: 0 0 8px 0; font-size: 14px; color: var(--primary-dark); }
+    .theory-box p { margin: 0 0 8px 0; }
+    .theory-box ul { margin: 0; padding-left: 18px; }
+    .theory-box li { margin-bottom: 5px; }
+
+    .stats-bar { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s ease; }
+
+    .prompt-label { font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 6px; }
+    .prompt-main { font-size: 20px; font-weight: 800; line-height: 1.4; margin: 0 0 8px 0; }
+    .prompt-sub { font-size: 13px; color: var(--muted); font-style: italic; }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px;
+      font-weight: 800; cursor: pointer; text-transform: uppercase; transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-ghost { background: #fff; color: var(--muted); border: 2px solid var(--border); }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 8px; text-transform: none; }
+
+    .feedback { padding: 14px; border-radius: 12px; display: none; flex-direction: column; gap: 8px; }
+    .feedback.ok { display: flex; background: var(--green-bg); color: #14532d; border: 1px solid #86efac; }
+    .feedback.err { display: flex; background: var(--red-bg); color: #7f1d1d; border: 1px solid #fca5a5; }
+    .fb-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">🇵🇾 Grammar Pro (20 модулей)</div>
+    <div class="badges-row">
+      <div class="star-badge">⭐ <span id="starCountBadge">0</span></div>
+      <div class="badge-total">Словарь: <span id="dictCountBadge">0</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="section-banner banner-open" id="banner-main">
+    <span id="moduleProgressBadge">Пройдено модулей: 0/20</span>
+    <span id="statusLabel-main">🔓 МОДУЛЬ ОТКРЫТ</span>
+  </div>
+
+  <div id="reviewNotice" class="review-notice hidden">
+    🛡️ Режим повторения завершённого модуля: звёзды ⭐ не меняются, подбор свежих слов из словаря активен.
+  </div>
+
+  <div class="card">
+    <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
+      <select id="moduleSelect" onchange="selectModule()">
+        <optgroup label="Уровень 1: Фундамент и парагвайская база">
+          <option value="m1">1. Артикли (el/la vs un/una vs ноль — когда что ставить)</option>
+          <option value="m2">2. Род и число существительных и прилагательных</option>
+          <option value="m3">3. Парагвайское Voseo: Настоящее время (vos tenés, jugás)</option>
+          <option value="m4">4. Парагвайское Voseo: Повелительное (mirá, pasame, decime)</option>
+          <option value="m5">5. Глаголы Ser vs Estar + Hay (кто/какой vs где/состояние)</option>
+        </optgroup>
+        <optgroup label="Уровень 2: Связки, предлоги и местоимения">
+          <option value="m6">6. Базовые предлоги и движение (мы едем: ir a, en, de, con)</option>
+          <option value="m7">7. Разница Por vs Para (канал/причина vs цель/срок)</option>
+          <option value="m8">8. Возвратные глаголы (me llamo, se ve, se tildó, nos vemos)</option>
+          <option value="m9">9. Местоимения дополнения (lo, la, los, las, le, les, te lo)</option>
+          <option value="m10">10. Притяжательные и указательные (наши учебники: nuestro/este)</option>
+        </optgroup>
+        <optgroup label="Уровень 3: Времена и действия">
+          <option value="m11">11. Ближайшее будущее (Ir a + действие: voy a mandar)</option>
+          <option value="m12">12. Простое будущее (Futuro Simple: quedará, veremos, será)</option>
+          <option value="m13">13. Прошедшее законченное (Pretérito Indefinido: отчёты)</option>
+          <option value="m14">14. Прошедшее незаконченное (Imperfecto: как было раньше)</option>
+          <option value="m15">15. Действие прямо сейчас (Estar + герундий) и недавний опыт</option>
+        </optgroup>
+        <optgroup label="Уровень 4: Свободная речь, правки и нюансы">
+          <option value="m16">16. Конструкции «Нам нужны / Мне нравится» (Gustar, Faltar, Quedar)</option>
+          <option value="m17">17. Сравнение и превосходная степень (más... que, mejor, buenísimo)</option>
+          <option value="m18">18. Отрицания и неопределённые слова (nada, nunca, nadie, algún)</option>
+          <option value="m19">19. Subjuntivo для вежливых правок и пожеланий (Quiero que...)</option>
+          <option value="m20">20. Условные фразы (Si...) и логические связки (aunque, por eso)</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="theory-toggle" onclick="toggleTheory()">
+      <span>📖 Подробная шпаргалка: когда и как применять правило</span>
+      <span id="theoryArrow">▼</span>
+    </div>
+    <div id="grammarTheory" class="theory-box"></div>
+
+    <div class="stats-bar">
+      <span id="progText">Задание 1/30</span>
+      <span id="accText">Точность: 100% (нужно ≥ 90%)</span>
+    </div>
+    <div class="progress-track" style="margin-bottom:12px;">
+      <div class="progress-fill" id="progFill"></div>
+    </div>
+
+    <div id="repeatBadge" class="hidden" style="background:var(--amber-bg); color:#92400e; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:10px;">
+      🔁 Повтор ошибочного задания из очереди!
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span class="prompt-label" id="taskModeLabel">Переведи или вставь правильную форму</span>
+      <button class="btn btn-ghost btn-sm" onclick="refreshSession()" title="Собрать 30 новых заданий из словаря">🔄 Новые 30</button>
+    </div>
+
+    <div class="prompt-main" id="gramPrompt">Загрузка...</div>
+    <div class="prompt-sub" id="gramHint"></div>
+
+    <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+      <input type="text" id="gramInput" placeholder="Введи или продиктуй по-испански..." autocomplete="off"
+             onkeydown="if(event.key==='Enter') checkAnswer()" />
+      <button class="btn btn-primary" id="checkBtn" onclick="checkAnswer()">Проверить</button>
+    </div>
+
+    <div id="retypeBox" class="hidden" style="margin-top:12px; background:var(--amber-bg); padding:12px; border-radius:12px;">
+      <div style="font-size:13px; font-weight:700; color:#78350f; margin-bottom:6px;">
+        ⚠️ Введи правильный ответ вручную для закрепления (задание вернётся через 10 шагов):
+      </div>
+      <div id="retypeTarget" style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:8px;"></div>
+      <input type="text" id="retypeInput" placeholder="Повтори правильную фразу..." autocomplete="off"
+             onkeydown="if(event.key==='Enter') confirmRetype()" />
+      <button class="btn btn-amber" style="margin-top:8px;" onclick="confirmRetype()">Подтвердить</button>
+    </div>
+
+    <div id="gramFeedback" class="feedback" style="margin-top:12px;">
+      <div class="fb-head">
+        <span id="fbTitle">Верно!</span>
+        <button class="btn btn-primary btn-sm" onclick="speakText(currentItem.es)">🔊 Озвучить</button>
+      </div>
+      <div id="fbDetail" style="font-size:14px;"></div>
+      <button class="btn btn-green" onclick="nextQuestion()">Следующее задание (из 30) →</button>
+    </div>
+  </div>
+</main>
+<script>
+/* ==========================================================================
+   1. ПОДРОБНЫЕ ПРАВИЛА ДЛЯ ВСЕХ 20 МОДУЛЕЙ (ПРОСТЫМ ЯЗЫКОМ + ПРИМЕРЫ)
+   ========================================================================== */
+const THEORY_20 = {
+  m1: `<h4>1. Когда ставить el/la, когда un/una, а когда артикль вообще не нужен?</h4>
+    <p>В русском артиклей нет, но в испанском они показывают собеседнику: говорим мы о <b>конкретной</b> вещи или о <b>какой-нибудь одной</b>.</p>
+    <ul>
+      <li><b>un / una / unos / unas (неопределённый)</b> — ставим, когда предмет упоминается <b>впервые</b>, он «один из многих» или означает «какой-нибудь / один»: <i>Quiero <b>una</b> foto</i> (Хочу [одну/какую-нибудь] фотку), <i>Hay <b>un</b> problema</i> (Есть [одна] проблема).</li>
+      <li><b>el / la / los / las (определённый)</b> — ставим, когда предмет <b>уже знаком</b> собеседнику из контекста или речь идёт о предмете «вообще»: <i>Pasame <b>la</b> foto</i> (Скинь [ту самую] фотку), <i><b>El</b> calor es fuerte</i> (Жара [вообще] сильная).</li>
+      <li><b>БЕЗ артикля (ноль):</b> 1) перед профессией после <i>ser</i> (<i>Soy fotógrafo</i> — Я фотограф); 2) после <i>tener</i>, когда речь об отсутствии (<i>No tengo cambio</i> — У меня нет сдачи).</li>
+    </ul>`,
+
+  m2: `<h4>2. Род и число: как не ошибиться в окончаниях</h4>
+    <p>В испанском языке прилагательное всегда подстраивается под существительное (как хвост за головой):</p>
+    <ul>
+      <li><b>Мужской род:</b> обычно на <b>-o</b> (<i>el vestido rojo</i>). Множественное число: <b>+s</b> (<i>los vestidos rojos</i>).</li>
+      <li><b>Женский род:</b> обычно на <b>-a</b> (<i>la camisa roja</i>). Множественное число: <b>+s</b> (<i>las camisas rojas</i>).</li>
+      <li><b>Слова на согласную или -e:</b> во мн. числе добавляют <b>-es</b> (<i>el color → los colores, azul → azules</i>).</li>
+      <li><b>Важные исключения:</b> <i>la foto</i> (ж.р., сокращение от fotografía), <i>el día</i> (м.р.), <i>el problema</i> (м.р.), <i>el calor</i> (м.р.).</li>
+    </ul>`,
+
+  m3: `<h4>3. Парагвайское Voseo — Настоящее время (vos вместо tú)</h4>
+    <p>В Асунсьоне к друзьям, продавцам, сверстникам и коллегам обращаются на <b>vos</b>. Образовать форму очень легко: берём начальную форму глагола (<i>tener, poder, jugar</i>), убираем <b>-r</b>, ставим <b>-s</b> и переносим ударение на последний слог:</p>
+    <ul>
+      <li><b>-AR:</b> <i>jugar → vos <b>jugás</b></i> (ты играешь), <i>grabar → vos <b>grabás</b></i> (ты записываешь).</li>
+      <li><b>-ER:</b> <i>tener → vos <b>tenés</b></i> (у тебя есть), <i>poder → vos <b>podés</b></i> (можешь), <i>querer → vos <b>querés</b></i> (хочешь), <i>saber → vos <b>sabés</b></i> (знаешь).</li>
+      <li><b>-IR:</b> <i>venir → vos <b>venís</b></i> (приходишь), <i>decir → vos <b>decís</b></i> (говоришь), <i>vivir → vos <b>vivís</b></i> (живёшь).</li>
+      <li><b>Главное исключение:</b> <i>ser → vos <b>sos</b></i> (ты являешься: <i>Vos sos un crack</i>).</li>
+    </ul>`,
+
+  m4: `<h4>4. Парагвайское Voseo — Повелительное наклонение (просьбы и советы)</h4>
+    <p>Чтобы попросить что-то сделать на <b>vos</b>, просто отбросьте конечную букву <b>-r</b> от инфинитива и сделайте ударение на последний слог:</p>
+    <ul>
+      <li><i>mirar → <b>mirá</b></i> (смотри), <i>pasar → <b>pasame</b></i> (передай мне), <i>mandar → <b>mandame</b></i> (пришли мне), <i>probar → <b>probá</b></i> (попробуй).</li>
+      <li><i>tener → <b>tené</b></i> (держи), <i>volver → <b>volvé</b></i> (возвращайся).</li>
+      <li><i>venir → <b>vení</b></i> (иди сюда), <i>decir → <b>decime</b></i> (скажи мне), <i>seguir → <b>seguí</b></i> (продолжай / иди прямо).</li>
+      <li><b>Внимание:</b> когда прицепляем <i>-me / -te / -lo</i> в конце (<i>pasame, decime</i>), письменное ударение обычно не ставится, но голос всё равно тянет тот же слог!</li>
+    </ul>`,
+
+  m5: `<h4>5. Глаголы Ser vs Estar + Hay («Они наши братья» vs «Они дома»)</h4>
+    <p>В русском оба глагола переводятся словом «есть / являться» (и часто опускаются), но в испанском путать их нельзя:</p>
+    <ul>
+      <li><b>SER (soy, sos, es, somos, son)</b> — <b>КТО это и КАКОЙ он по сути</b> (профессия, родство, национальность, постоянный стиль, цена, время): <i>Ellos <b>son</b> nuestros hermanos</i> (Они наши братья), <i>La calidad <b>es</b> alta</i> (Качество высокое).</li>
+      <li><b>ESTAR (estoy, estás, está, estamos, están)</b> — <b>ГДЕ находится и КАК сейчас выглядит / чувствует себя</b> (местоположение, погода, настроение, готовность, временный брак): <i>Ellos <b>están</b> en casa</i> (Они дома), <i>La luz <b>está</b> oscura</i> (Свет [сейчас] тёмный).</li>
+      <li><b>HAY</b> — «есть / имеется в наличии» (когда говорим о существовании чего-то в месте): <i>¿<b>Hay</b> cambio?</i> (Есть сдача?).</li>
+    </ul>`,
+
+  m6: `<h4>6. Предлоги и глаголы движения («Мы едем в торговый центр»)</h4>
+    <p>Чтобы сказать «я иду / мы едем куда-то», используется глагол <b>ir</b> (<i>voy, vas, va, vamos, van</i>) + предлог направления <b>a</b>:</p>
+    <ul>
+      <li><b>a + el = al</b> (слияние обязательно!): <i>Vamos <b>al</b> shopping</i> (Мы едем в ТЦ), <i>Voy <b>al</b> súper</i> (Иду в супермаркет).</li>
+      <li><b>a + la = a la</b> (не сливается): <i>Vamos <b>a la</b> tienda / <b>a la</b> cancha</i> (Едем в магазин / на площадку).</li>
+      <li><b>en</b> — внутри места или вид транспорта: <i>Vamos <b>en</b> Bolt / <b>en</b> colectivo</i> (Едем на Болте / на автобусе).</li>
+      <li><b>de + el = del</b> (откуда / чей): <i>Salgo <b>del</b> colegio</i> (Выхожу из школы), <i>El dueño <b>del</b> local</i> (Владелец магазина).</li>
+    </ul>`,
+
+  m7: `<h4>7. Разница между Por и Para (оба переводятся как «для / по / через»)</h4>
+    <ul>
+      <li><b>PARA (стрелка вперёд → цель, получатель, срок):</b> 1) Для кого/чего: <i>Un video <b>para</b> YouTube, fotos <b>para</b> tu marca</i>; 2) Срок / дедлайн: <i><b>Para</b> mañana</i> (К завтрашнему дню); 3) Направление: <i>Vamos <b>para</b> el centro</i>.</li>
+      <li><b>POR (канал связи, причина, место «по/через», обмен):</b> 1) Способ связи: <i>Te mando <b>por</b> WhatsApp</i>; 2) Причина («из-за»): <i><b>Por</b> la tormenta</i> (Из-за грозы); 3) Движение «по»: <i>Caminar <b>por</b> la avenida</i> (Идти по проспекту); 4) Цена/обмен: <i><b>Por</b> diez mil guaraníes</i>.</li>
+    </ul>`,
+
+  m8: `<h4>8. Возвратные глаголы (частицы me, te, se, nos)</h4>
+    <p>Когда действие направлено на самого себя или происходит «само собой», к глаголу добавляется возвратная частица (в русском это суффикс <b>-ся / -сь</b>):</p>
+    <ul>
+      <li><b>yo → me:</b> <i><b>Me</b> llamo Román</i> (Меня зовут Роман), <i><b>Me</b> olvidé la llave</i> (Я забыл ключ).</li>
+      <li><b>vos → te:</b> <i>¿Cómo <b>te</b> llamás?</i> (Как тебя зовут?), <i>No <b>te</b> preocupes</i> (Не переживай).</li>
+      <li><b>él / ella / eso → se:</b> <i>El vestido <b>se</b> ve lujoso</i> (Платье выглядит роскошно), <i><b>Se</b> cortó la luz</i> (Отключился свет), <i><b>Se</b> tildó la compu</i> (Комп завис).</li>
+      <li><b>nosotros → nos:</b> <i><b>Nos</b> vemos mañana</i> (Увидимся завтра), <i><b>Nos</b> juntamos</i> (Мы собираемся).</li>
+    </ul>`,
+
+  m9: `<h4>9. Местоимения дополнения (его, её, их, тебе, ему, вам)</h4>
+    <p>Чтобы не повторять одно и то же существительное десять раз, заменяем его коротким местоимением <b>перед</b> спрягаемым глаголом:</p>
+    <ul>
+      <li><b>Кого? Что? (Прямое дополнение):</b> <b>lo</b> (его, м.р.), <b>la</b> (её, ж.р.), <b>los</b> (их, м.р.), <b>las</b> (их, ж.р.). Пример: <i>¿El borrador? Ahora <b>lo</b> corrijo</i> (Черновик? Сейчас <b>его</b> поправлю).</li>
+      <li><b>Кому? (Косвенное дополнение):</b> <b>me</b> (мне), <b>te</b> (тебе), <b>le</b> (ему/ей), <b>nos</b> (нам), <b>les</b> (вам/им). Пример: <i><b>Te</b> mando el link</i> (<b>Тебе</b> скину ссылку), <i><b>Les</b> muestro casos</i> (<b>Вам</b> покажу кейсы).</li>
+      <li><b>Двойная связка (Кому + Что):</b> сначала ставим «кому», потом «что» (если оба на <i>l-</i>, первое меняется на <i>se</i>): <i><b>Te lo</b> paso</i> (Я <b>тебе это</b> передам), <i><b>Se lo</b> mando</i> (Я <b>ему/вам это</b> отправлю).</li>
+    </ul>`,
+
+  m10: `<h4>10. Притяжательные и указательные слова («Наши учебники», «Этот кадр»)</h4>
+    <p>В испанском слова «мой, твой, наш» согласуются <b>с предметом</b> (по числу, а <i>nuestro</i> ещё и по роду!), а не с владельцем:</p>
+    <ul>
+      <li><b>Мой / мои:</b> <i><b>mi</b> celular / <b>mis</b> auriculares</i>.</li>
+      <li><b>Твой / твои:</b> <i><b>tu</b> marca / <b>tus</b> prendas</i>.</li>
+      <li><b>Его / её / ваш (уваж.) / их:</b> <i><b>su</b> tienda / <b>sus</b> clientes</i>.</li>
+      <li><b>Наш / наша / наши:</b> <i><b>nuestro</b> equipo</i> (м.р. ед.), <i><b>nuestra</b> marca</i> (ж.р. ед.), <i><b>nuestros</b> libros</i> (м.р. мн. — наши учебники!), <i><b>nuestras</b> fotos</i> (ж.р. мн.).</li>
+      <li><b>Указательные:</b> <b>este / esta</b> (этот/эта рядом со мной), <b>ese / esa</b> (тот/та рядом с тобой).</li>
+    </ul>`,
+
+  m11: `<h4>11. Ближайшее будущее (Ir a + инфинитив — «Я собираюсь / сделаю»)</h4>
+    <p>Самый живой и частый способ говорить о планах, сроках и обещаниях в Латинской Америке. Берём глагол <b>ir</b> в настоящем времени + <b>a</b> + начальную форму нужного глагола:</p>
+    <ul>
+      <li><b>Yo voy a + глагол:</b> <i>Mañana <b>voy a mandar</b> las fotos</i> (Завтра я пришлю фото).</li>
+      <li><b>Vos vas a + глагол:</b> <i>¿<b>Vas a jugar</b> hoy?</i> (Будешь играть сегодня?).</li>
+      <li><b>Él / Ella va a + глагол:</b> <i><b>Va a llover</b> fuerte</i> (Пойдёт сильный дождь).</li>
+      <li><b>Nosotros vamos a + глагол:</b> <i><b>Vamos a probar</b> otra pose</i> (Давай попробуем / мы попробуем другую позу).</li>
+      <li><b>Ellos / Ustedes van a + глагол:</b> <i>No <b>van a abonar</b> nada sin aprobación</i> (Вы ничего не будете платить без одобрения).</li>
+    </ul>`,
+
+  m12: `<h4>12. Простое будущее время (Futuro Simple — гарантии и прогнозы)</h4>
+    <p>Используется для твёрдых гарантий, прогнозов и уверенности. Строится элементарно: прямо к целому инфинитиву приклеиваем окончания <b>-é, -ás, -á, -emos, -án</b>:</p>
+    <ul>
+      <li><b>Yo (-é):</b> <i>Te <b>mandaré</b> el presupuesto</i> (Я отправлю тебе смету).</li>
+      <li><b>Vos (-ás):</b> <i>Mañana <b>tendrás</b> las fotos listas</i> (Завтра у тебя будут готовые фото — основа <i>tendr-</i>).</li>
+      <li><b>Él / Eso (-á):</b> <i>La tela <b>quedará</b> perfecta</i> (Ткань получится идеальной), <i><b>Será</b> un éxito</i> (Это будет успех).</li>
+      <li><b>Nosotros (-emos):</b> <i><b>Veremos</b> los resultados</i> (Увидим результаты), <i><b>Haremos</b> una serie</i> (Сделаем серию — основа <i>har-</i>).</li>
+    </ul>`,
+
+  m13: `<h4>13. Прошедшее законченное время (Pretérito Indefinido — отчёты)</h4>
+    <p>Когда действие <b>полностью завершилось</b> в прошлом (вчера, час назад, на прошлой неделе), используем эти окончания:</p>
+    <ul>
+      <li><b>Глаголы на -AR:</b> я <b>-é</b>, ты (vos) <b>-aste</b>, он <b>-ó</b>, мы <b>-amos</b>, они <b>-aron</b>. Пример: <i>Ya <b>mandé</b> el borrador</i> (Я уже отправил черновик), <i><b>Saqué</b> las fotos</i> (Я снял фото — пишется <i>qu</i> для сохранения звука [к]).</li>
+      <li><b>Глаголы на -ER / -IR:</b> я <b>-í</b>, ты (vos) <b>-iste</b>, он <b>-ió</b>, мы <b>-imos</b>, они <b>-ieron</b>. Пример: <i><b>Corregí</b> la luz</i> (Я поправил свет), <i>¿<b>Viste</b> el video?</i> (Ты видел видео?).</li>
+      <li><b>Важные неправильные:</b> <i>hacer → <b>hice</b></i> (я сделал), <i>ir/ser → <b>fui / fuimos</b></i> (я ходил / мы ходили), <i>tener → <b>tuve</b></i> (у меня было).</li>
+    </ul>`,
+
+  m14: `<h4>14. Прошедшее незаконченное (Imperfecto — описание обстановки)</h4>
+    <p>Используется, когда мы описываем, <b>каким что-то было раньше</b>, обстановку на фоне или регулярные действия в прошлом («раньше делал / было»):</p>
+    <ul>
+      <li><b>Глаголы на -AR (окончание -aba):</b> <i>Antes <b>grababa</b> con el celular</i> (Раньше я записывал на телефон), <i>El fondo <b>estaba</b> oscuro</i> (Фон был тёмным).</li>
+      <li><b>Глаголы на -ER / -IR (окончание -ía):</b> <i>No <b>tenía</b> micrófono</i> (У меня не было микрофона), <i><b>Hacía</b> mucho calor</i> (Была сильная жара).</li>
+      <li><b>Глагол SER (исключение):</b> <i>Antes <b>era</b> más difícil</i> (Раньше было сложнее).</li>
+    </ul>`,
+
+  m15: `<h4>15. Действие прямо сейчас (Estar + герундий) и недавний результат</h4>
+    <ul>
+      <li><b>Действие в секунду речи («Я сейчас делаю / мы сейчас едем»):</b> глагол <b>estar</b> + основа глагола с окончанием <b>-ando</b> (для -ar) или <b>-iendo</b> (для -er/-ir). Примеры: <i><b>Estoy editando</b> el video</i> (Я сейчас монтирую видео), <i><b>Estamos yendo</b> para allá</i> (Мы прямо сейчас едем туда).</li>
+      <li><b>Недавний результат к настоящему моменту («Я уже сделал»):</b> глагол <b>haber</b> (<i>he, has, ha, hemos, han</i>) + причастие на <b>-ado / -ido</b> (неправильные: <i>hecho, visto, puesto, abierto</i>). Пример: <i>Ya <b>he terminado</b> el catálogo</i> (Я уже закончил каталог).</li>
+    </ul>`,
+
+  m16: `<h4>16. «Нам нужны / Мне нравится / Не хватает» (Gustar, Faltar, Quedar)</h4>
+    <p>В этих глаголах подлежащим выступает <b>сам предмет</b>, а человек стоит в дательном падеже (<b>me, te, le, nos, les</b>). Если предмет один — глагол в единственном числе, если предметов много — во множественном!</p>
+    <ul>
+      <li><b>Gustar (нравиться):</b> <i><b>Me gusta</b> esta foto</i> (Мне нравится это фото — 1 шт.), <i><b>Me gustan</b> estas fotos</i> (Мне нравятся эти фото — мн.ч.).</li>
+      <li><b>Faltar / Hacer falta (не хватать / быть нужным):</b> <i><b>Nos falta</b> tiempo</i> (Нам не хватает времени), <i><b>Nos hacen falta</b> tres fotos</i> (Нам нужны / не хватает трёх фото).</li>
+      <li><b>Quedar (оставаться / сидеть об одежде / получаться):</b> <i>El vestido <b>te queda</b> perfecto</i> (Платье сидит на тебе идеально), <i><b>Me queda</b> poca vida</i> (У меня осталось мало жизней).</li>
+    </ul>`,
+
+  m17: `<h4>17. Сравнения и превосходная степень (лучше, ярче, суперкруто)</h4>
+    <ul>
+      <li><b>Более... чем / Менее... чем:</b> <b>más + прилагательное + que</b> / <b>menos + прилагательное + que</b>. Пример: <i>Este fondo es <b>más claro que</b> el otro</i> (Этот фон светлее, чем другой).</li>
+      <li><b>Такой же... как:</b> <b>tan + прилагательное + como</b>. Пример: <i>Se ve <b>tan real como</b> una sesión en vivo</i> (Выглядит так же реально, как живая съёмка).</li>
+      <li><b>Особые слова:</b> <b>mejor</b> (лучше), <b>peor</b> (хуже), <b>mayor</b> (старше/больше), <b>menor</b> (младше/меньше).</li>
+      <li><b>Превосходная степень («очень-очень»):</b> добавляем суффикс <b>-ísimo / -ísima</b>: <i>buenísimo</i> (суперкрутой), <i>riquísimo</i> (вкуснейший), <i>rapidísimo</i> (быстрейший).</li>
+    </ul>`,
+
+  m18: `<h4>18. Отрицания и неопределённые слова (ничего, никогда, никто)</h4>
+    <p>В отличие от английского, в испанском <b>двойное отрицание обязательно</b>: если отрицательное слово стоит после глагола, перед глаголом обязательно ставится <b>no</b>!</p>
+    <ul>
+      <li><b>algo</b> (что-то) ↔ <b>nada</b> (ничего): <i>No arriesgan <b>nada</b></i> (Вы ничего не рискуете).</li>
+      <li><b>alguien</b> (кто-то) ↔ <b>nadie</b> (никто): <i>No hay <b>nadie</b> en el local</i> (В магазине никого нет).</li>
+      <li><b>siempre / a veces</b> (всегда / иногда) ↔ <b>nunca</b> (никогда): <i>Nunca falla</i> (Никогда не подводит).</li>
+      <li><b>también</b> (тоже) ↔ <b>tampoco</b> (тоже не): <i>Yo <b>tampoco</b> sé</i> (Я тоже не знаю).</li>
+      <li><b>algún / alguna</b> (какой-нибудь) ↔ <b>ningún / ninguna</b> (никакой): <i>Sin <b>ningún</b> problema</i> (Без каких-либо проблем).</li>
+    </ul>`,
+
+  m19: `<h4>19. Subjuntivo для вежливых правок и пожеланий (Quiero que...)</h4>
+    <p>Когда один человек хочет, просит или советует, чтобы <b>другой человек или предмет</b> изменился (<i>«Хочу, чтобы фон был светлее», «Нужно, чтобы ты сменил позу»</i>), после <b>que</b> включается наклонение <b>Subjuntivo</b>. Правило простое — меняем гласную в окончании на противоположную (<b>-ar → -e</b>, <b>-er/-ir → -a</b>):</p>
+    <ul>
+      <li><b>Quiero que + Subjuntivo:</b> <i>Quiero que el fondo <b>sea</b> más claro</i> (Хочу, чтобы фон был светлее — от <i>ser</i>).</li>
+      <li><b>Necesito que + Subjuntivo:</b> <i>Necesito que <b>cambies</b> la pose</i> (Нужно, чтобы ты сменил позу — от <i>cambiar</i>).</li>
+      <li><b>Para que + Subjuntivo («чтобы...»):</b> <i>Para que <b>se vea</b> natural</i> (Чтобы выглядело естественно — от <i>verse</i>), <i>Para que no <b>haya</b> dudas</i> (Чтобы не было сомнений).</li>
+    </ul>`,
+
+  m20: `<h4>20. Условные предложения (Si...) и логические связки речи</h4>
+    <p>Как строить железную аргументацию при продаже, торге или споре с друзьями:</p>
+    <ul>
+      <li><b>Реальное условие (Если..., то...):</b> после <b>si</b> ставим обычное настоящее время, а во второй части — будущее или просьбу: <i><b>Si</b> no les gusta el resultado, no <b>abonan</b> nada</i> (Если вам не понравится результат, вы ничего не платите), <i><b>Si</b> querés, <b>hacemos</b> una prueba</i> (Если хочешь, сделаем тест).</li>
+      <li><b>Связки для живой речи:</b> <b>entonces</b> (тогда / значит), <b>por eso</b> (поэтому), <b>aunque</b> (хотя / даже если), <b>sin embargo</b> (однако / тем не менее), <b>mientras</b> (пока / в то время как).</li>
+    </ul>`
+};
+/* ==========================================================================
+   2. ЭТАЛОННЫЕ УПРАЖНЕНИЯ ПО ВСЕМ 20 МОДУЛЯМ + ГЕНЕРАТОР ИЗ ВАШИХ СЛОВАРЕЙ
+   ========================================================================== */
+const CORE_TASKS = {
+  m1: [
+    { prompt: "Конкретная фотка (уже обсуждали): Pasame ___ foto", es: "pasame la foto", note: "Определённая вещь → la" },
+    { prompt: "Любая одна фотка (впервые): Quiero ___ foto de prueba", es: "quiero una foto de prueba", note: "Впервые / одна → una" },
+    { prompt: "Конкретное платье в магазине: Me gusta ___ vestido rojo", es: "me gusta el vestido rojo", note: "Конкретный предмет м.р. → el" },
+    { prompt: "Профессия без артикля: Я фотограф → Soy ___", es: "soy fotógrafo", note: "Перед профессией после ser артикль не ставится!" },
+    { prompt: "Нет сдачи (без артикля): No tengo ___", es: "no tengo cambio", note: "После tener при отсутствии артикль не ставится" },
+    { prompt: "Жара вообще в Асунсьоне: ___ calor en Asunción es fuerte", es: "el calor en asunción es fuerte", note: "Понятие в целом → el calor" },
+    { prompt: "Одна проблема (впервые): Hay ___ problema con la luz", es: "hay un problema con la luz", note: "Problema — м.р., впервые → un" },
+    { prompt: "Хороший день (исключение м.р.): ¡Que tengas ___ buen día!", es: "que tengas un buen día", note: "Día — мужского рода → un" }
+  ],
+  m2: [
+    { prompt: "Согласуй прилагательное (крутой): Una partida ___ (copado)", es: "una partida copada", note: "Partida (ж.р.) → copada" },
+    { prompt: "Согласуй (красный, мн.ч.): Las camisas ___ (rojo)", es: "las camisas rojas", note: "Camisas (ж.р., мн.ч.) → rojas" },
+    { prompt: "Согласуй (новый, мн.ч.): Niveles ___ (nuevo)", es: "niveles nuevos", note: "Niveles (м.р., мн.ч.) → nuevos" },
+    { prompt: "Согласуй (синий, мн.ч.): Ojos ___ (azul)", es: "ojos azules", note: "На согласную + es → azules" },
+    { prompt: "Согласуй (естественный): Fotos ___ (natural)", es: "fotos naturales", note: "На согласную + es → naturales" },
+    { prompt: "Согласуй (большой, мн.ч.): Tiendas ___ (grande)", es: "tiendas grandes", note: "На гласную -e + s → grandes" },
+    { prompt: "Согласуй (холодный): Gaseosa ___ (frío)", es: "gaseosa fría", note: "Gaseosa (ж.р.) → fría" },
+    { prompt: "Согласуй (чистый, мн.ч.): Cuadernos ___ (limpio)", es: "cuadernos limpios", note: "Cuadernos (м.р., мн.ч.) → limpios" }
+  ],
+  m3: [
+    { prompt: "Ты играешь в Roblox (vos): ¿Vos ___ Roblox? (jugar)", es: "vos jugás roblox", note: "На vos: jugás" },
+    { prompt: "У тебя есть микрофон (vos): ¿Vos ___ micrófono? (tener)", es: "vos tenés micrófono", note: "На vos: tenés" },
+    { prompt: "Ты можешь помочь (vos): ¿Vos me ___ ayudar? (poder)", es: "vos me podés ayudar", note: "На vos: podés" },
+    { prompt: "Ты знаешь, где остановка (vos): ¿Vos ___ dónde queda? (saber)", es: "vos sabés dónde queda", note: "На vos: sabés" },
+    { prompt: "Ты хочешь пойти (vos): ¿Vos ___ ir? (querer)", es: "vos querés ir", note: "На vos: querés" },
+    { prompt: "Ты крутой (vos + ser): Vos ___ un crack (ser)", es: "vos sos un crack", note: "Ser на vos → sos" },
+    { prompt: "Ты приходишь завтра (vos): ¿Vos ___ mañana? (venir)", es: "vos venís mañana", note: "Venir на vos → venís" },
+    { prompt: "Ты живёшь в Асунсьоне (vos): ¿Vos ___ en Asunción? (vivir)", es: "vos vivís en asunción", note: "Vivir на vos → vivís" }
+  ],
+  m4: [
+    { prompt: "Посмотри на этот кадр (vos): ___ esta foto (mirar)", es: "mirá esta foto", note: "Убираем -r → mirá" },
+    { prompt: "Скинь мне свой номер (vos): ___ tu número (pasar + me)", es: "pasame tu número", note: "Pasar + me → pasame" },
+    { prompt: "Скажи мне правду (vos): ___ la verdad (decir + me)", es: "decime la verdad", note: "Decir + me → decime" },
+    { prompt: "Добавь меня в друзья (vos): ___ de amigo (agregar + me)", es: "agregame de amigo", note: "Agregar + me → agregame" },
+    { prompt: "Иди прямо два квартала (vos): ___ dos cuadras derecho (seguir)", es: "seguí dos cuadras derecho", note: "Seguir → seguí" },
+    { prompt: "Поверни направо (vos): ___ a la derecha (doblar)", es: "doblá a la derecha", note: "Doblar → doblá" },
+    { prompt: "Попробуй этот терере (vos): ___ este tereré (probar)", es: "probá este tereré", note: "Probar → probá" },
+    { prompt: "Приходи в субботу (vos): ___ el sábado (venir)", es: "vení el sábado", note: "Venir → vení" }
+  ],
+  m5: [
+    { prompt: "Они наши братья (постоянное родство): Ellos ___ nuestros hermanos", es: "ellos son nuestros hermanos", note: "Родство и статус → ser (son)" },
+    { prompt: "Они сейчас дома (местоположение): Ellos ___ en casa ahora", es: "ellos están en casa ahora", note: "Местоположение → estar (están)" },
+    { prompt: "Фотографии уже готовы (состояние): Las fotos ya ___ listas", es: "las fotos ya están listas", note: "Готовность → estar (están)" },
+    { prompt: "Качество высокое (свойство): La calidad ___ alta", es: "la calidad es alta", note: "Постоянное качество → ser (es)" },
+    { prompt: "Свет сейчас тёмный: La luz ___ oscura acá", es: "la luz está oscura acá", note: "Состояние света → estar (está)" },
+    { prompt: "Где находится магазин?: ¿Dónde ___ la tienda?", es: "dónde está la tienda", note: "Где находится → всегда estar" },
+    { prompt: "Есть ли сдача? (наличие): ¿___ cambio?", es: "hay cambio", note: "Наличие в месте → hay" },
+    { prompt: "Мы партнёры для агентств: ___ aliados para agencias", es: "somos aliados para agencias", note: "Кто мы → ser (somos)" }
+  ],
+  m6: [
+    { prompt: "Мы едем в торговый центр (a + el): Vamos ___ shopping", es: "vamos al shopping", note: "a + el = al → vamos al shopping" },
+    { prompt: "Мы едем на площадку (ж.р.): Vamos ___ la cancha", es: "vamos a la cancha", note: "Перед la не сливается → a la" },
+    { prompt: "Я еду на такси Bolt: Voy ___ Bolt", es: "voy en bolt", note: "Вид транспорта → en" },
+    { prompt: "Я выхожу из школы (de + el): Salgo ___ colegio", es: "salgo del colegio", note: "de + el = del → del colegio" },
+    { prompt: "Владелец магазина (de + el): El dueño ___ local", es: "el dueño del local", note: "de + el = del" },
+    { prompt: "Кофе с молоком: Café ___ leche", es: "café con leche", note: "С → con" },
+    { prompt: "Чек без RUC: Ticket ___ RUC", es: "ticket sin ruc", note: "Без → sin" },
+    { prompt: "До угла улицы: ___ la esquina", es: "hasta la esquina", note: "До → hasta" }
+  ],
+  m7: [
+    { prompt: "Отправлю по WhatsApp (канал связи): Te mando ___ WhatsApp", es: "te mando por whatsapp", note: "Канал связи → por" },
+    { prompt: "Готово к завтрашнему дню (срок): Listo ___ mañana", es: "listo para mañana", note: "Дедлайн/срок → para" },
+    { prompt: "Фото для твоего бренда (получатель): Fotos ___ tu marca", es: "fotos para tu marca", note: "Для кого → para" },
+    { prompt: "Из-за сильной грозы (причина): ___ la tormenta fuerte", es: "por la tormenta fuerte", note: "Причина («из-за») → por" },
+    { prompt: "Идти по проспекту (маршрут): Caminar ___ la avenida", es: "caminar por la avenida", note: "Движение «по» → por" },
+    { prompt: "Еда с собой (цель): Comida ___ llevar", es: "comida para llevar", note: "Цель → para llevar" },
+    { prompt: "За 240 тысяч гуарани (обмен/цена): ___ doscientos cuarenta mil guaraníes", es: "por doscientos cuarenta mil guaraníes", note: "Цена/обмен → por" },
+    { prompt: "Видео для YouTube (назначение): Un video ___ YouTube", es: "un video para youtube", note: "Назначение → para" }
+  ],
+  m8: [
+    { prompt: "Меня зовут Роман: ___ llamo Román", es: "me llamo román", note: "Yo → me llamo" },
+    { prompt: "Платье выглядит роскошно: El vestido ___ lujoso", es: "el vestido se ve lujoso", note: "Выглядит → se ve" },
+    { prompt: "Фото выглядят реально: Las fotos ___ reales", es: "las fotos se ven reales", note: "Выглядят (мн.ч.) → se ven" },
+    { prompt: "Увидимся завтра!: ¡___ vemos mañana!", es: "nos vemos mañana", note: "Мы → nos vemos" },
+    { prompt: "У меня завис компьютер: ___ tildó la compu (se me)", es: "se me tildó la compu", note: "Непроизвольно со мной → se me" },
+    { prompt: "Не переживай (vos): No ___ preocupes", es: "no te preocupes", note: "Vos → te" },
+    { prompt: "Я забыл ключи: ___ olvidé las llaves", es: "me olvidé las llaves", note: "Yo → me olvidé" },
+    { prompt: "Отключился свет: ___ cortó la luz", es: "se cortó la luz", note: "Само собой → se cortó" }
+  ],
+  m9: [
+    { prompt: "Сейчас его (черновик) исправлю: Ahora ___ corrijo", es: "ahora lo corrijo", note: "El borrador (м.р. ед.ч.) → lo" },
+    { prompt: "Отправлю их (фото) в 2K: ___ envío en 2K", es: "las envío en 2k", note: "Las fotos (ж.р. мн.ч.) → las" },
+    { prompt: "Я тебе отправляю ссылку: ___ mando el link", es: "te mando el link", note: "Тебе → te" },
+    { prompt: "Я вам (агентству) показываю кейсы: ___ muestro casos", es: "les muestro casos", note: "Вам (ustedes) → les" },
+    { prompt: "Я тебе это передам (двойное): ___ paso ahora (te lo)", es: "te lo paso ahora", note: "Кому (te) + что (lo) → te lo" },
+    { prompt: "Я ему это отправлю (le + lo → se lo): ___ mando hoy", es: "se lo mando hoy", note: "Le lo меняется на se lo!" },
+    { prompt: "Я её (одежду) сфотографирую: ___ saco foto", es: "le saco foto", note: "Снять фото чему-то → le saco foto" },
+    { prompt: "Мы тебя поддерживаем: ___ bancamos", es: "te bancamos", note: "Тебя → te" }
+  ],
+  m10: [
+    { prompt: "Наши учебники (libros — м.р. мн.ч.): ___ libros", es: "nuestros libros", note: "Libros (м.р. мн.ч.) → nuestros" },
+    { prompt: "Наши фотографии (fotos — ж.р. мн.ч.): ___ fotos", es: "nuestras fotos", note: "Fotos (ж.р. мн.ч.) → nuestras" },
+    { prompt: "Наша команда (equipo — м.р. ед.ч.): ___ equipo", es: "nuestro equipo", note: "Equipo (м.р. ед.ч.) → nuestro" },
+    { prompt: "Наша марка (marca — ж.р. ед.ч.): ___ marca", es: "nuestra marca", note: "Marca (ж.р. ед.ч.) → nuestra" },
+    { prompt: "Твои вещи (prendas — мн.ч.): ___ prendas", es: "tus prendas", note: "Мн.ч. → tus" },
+    { prompt: "Мои наушники (auriculares — мн.ч.): ___ auriculares", es: "mis auriculares", note: "Мн.ч. → mis" },
+    { prompt: "Этот кадр (рядом со мной, м.р.): ___ cuadro", es: "este cuadro", note: "М.р. рядом → este" },
+    { prompt: "Эта локация (рядом со мной, ж.р.): ___ locación", es: "esta locación", note: "Ж.р. рядом → esta" }
+  ],
+  m11: [
+    { prompt: "Завтра я пришлю финал: Mañana ___ mandar la final", es: "mañana voy a mandar la final", note: "Yo → voy a + инфинитив" },
+    { prompt: "Давай попробуем другую позу: ___ probar otra pose", es: "vamos a probar otra pose", note: "Nosotros → vamos a + инфинитив" },
+    { prompt: "Ты будешь играть сегодня?: ¿Vos ___ jugar hoy?", es: "vos vas a jugar hoy", note: "Vos → vas a + инфинитив" },
+    { prompt: "Похоже, пойдёт дождь: Parece que ___ llover", es: "parece que va a llover", note: "3-е лицо → va a llover" },
+    { prompt: "Вы ничего не будете платить: Ustedes no ___ abonar nada", es: "ustedes no van a abonar nada", note: "Ustedes → van a abonar" },
+    { prompt: "Я сделаю фон светлее: ___ hacer el fondo más claro", es: "voy a hacer el fondo más claro", note: "Voy a hacer" },
+    { prompt: "Мы запишем челлендж: ___ grabar un reto", es: "vamos a grabar un reto", note: "Vamos a grabar" },
+    { prompt: "Я приеду завтра утром: ___ pasar mañana a la mañana", es: "voy a pasar mañana a la mañana", note: "Voy a pasar" }
+  ],
+  m12: [
+    { prompt: "Ткань получится идеальной (quedar): La tela ___ perfecta", es: "la tela quedará perfecta", note: "Quedar + á → quedará" },
+    { prompt: "Завтра у тебя будут фото (tener): Mañana ___ las fotos", es: "mañana tendrás las fotos", note: "Неправильная основа tendr + ás → tendrás" },
+    { prompt: "Это будет успех (ser): ___ un éxito", es: "será un éxito", note: "Ser + á → será" },
+    { prompt: "Мы сделаем серию (hacer): ___ una serie", es: "haremos una serie", note: "Основа har + emos → haremos" },
+    { prompt: "Я отправлю тебе прайс (mandar): Te ___ el tarifario", es: "te mandaré el tarifario", note: "Mandar + é → mandaré" },
+    { prompt: "Увидим результаты (ver): ___ los resultados", es: "veremos los resultados", note: "Ver + emos → veremos" },
+    { prompt: "Они смогут продавать больше (poder): ___ vender más", es: "podrán vender más", note: "Основа podr + án → podrán" },
+    { prompt: "Клиенты заметят разницу (notar): Los clientes ___ la diferencia", es: "los clientes notarán la diferencia", note: "Notar + án → notarán" }
+  ],
+  m13: [
+    { prompt: "Я уже отправил черновик (mandar): Ya ___ el borrador", es: "ya mandé el borrador", note: "-ar (я) → -é: mandé" },
+    { prompt: "Я снял фото на телефон (sacar): ___ las fotos con el celu", es: "saqué las fotos con el celu", note: "Sacar → saqué" },
+    { prompt: "Я поправил освещение (corregir): ___ la iluminación", es: "corregí la iluminación", note: "-ir (я) → -í: corregí" },
+    { prompt: "Я сделал демо-кадр (hacer): ___ una muestra", es: "hice una muestra", note: "Hacer (я) → hice" },
+    { prompt: "Мы выиграли катку (ganar): ___ la partida", es: "ganamos la partida", note: "-ar (мы) → -amos: ganamos" },
+    { prompt: "Ты видел сообщение? (ver на vos): ¿Vos ___ el mensaje?", es: "vos viste el mensaje", note: "Ver (vos) → viste" },
+    { prompt: "Мы ходили в ТЦ (ir): ___ al shopping", es: "fuimos al shopping", note: "Ir (мы) → fuimos" },
+    { prompt: "Клиент утвердил серию (aprobar): El cliente ___ la serie", es: "el cliente aprobó la serie", note: "-ar (он) → -ó: aprobó" }
+  ],
+  m14: [
+    { prompt: "Раньше я записывал на телефон (grabar): Antes ___ con el celular", es: "antes grababa con el celular", note: "-ar → -aba: grababa" },
+    { prompt: "Фон был тёмным (estar): El fondo ___ oscuro", es: "el fondo estaba oscuro", note: "-ar → -aba: estaba" },
+    { prompt: "У меня не было микрофона (tener): No ___ micrófono", es: "no tenía micrófono", note: "-er → -ía: tenía" },
+    { prompt: "Была сильная жара (hacer): ___ mucho calor", es: "hacía mucho calor", note: "-er → -ía: hacía" },
+    { prompt: "Раньше было сложнее (ser): Antes ___ más difícil", es: "antes era más difícil", note: "Ser в Imperfecto → era" },
+    { prompt: "Мы жили в центре (vivir): ___ en el centro", es: "vivíamos en el centro", note: "-ir (мы) → -íamos: vivíamos" },
+    { prompt: "Одежда висела на вешалке (estar): La ropa ___ en percha", es: "la ropa estaba en percha", note: "Estaba" },
+    { prompt: "Они хотели скидку (querer): Ellos ___ descuento", es: "ellos querían descuento", note: "-er (они) → -ían: querían" }
+  ],
+  m15: [
+    { prompt: "Я сейчас монтирую видео (editar): Estoy ___ el video", es: "estoy editando el video", note: "Estar + -ando → editando" },
+    { prompt: "Мы прямо сейчас едем туда (ir): Estamos ___ para allá", es: "estamos yendo para allá", note: "Ir → yendo" },
+    { prompt: "Я сейчас работаю из дома (trabajar): Estoy ___ desde casa", es: "estoy trabajando desde casa", note: "Trabajando" },
+    { prompt: "Он сейчас играет в Roblox (jugar): Está ___ Roblox", es: "está jugando roblox", note: "Jugando" },
+    { prompt: "Я уже закончил каталог (haber + terminar): Ya he ___ el catálogo", es: "ya he terminado el catálogo", note: "He + terminado" },
+    { prompt: "Мы уже сделали тесты (haber + hacer): Ya hemos ___ pruebas", es: "ya hemos hecho pruebas", note: "Hacer → hecho" },
+    { prompt: "Ты уже видел результат? (haber + ver): ¿Ya has ___ el resultado?", es: "ya has visto el resultado", note: "Ver → visto" },
+    { prompt: "Я уже открыл сервер (haber + abrir): Ya he ___ el servidor", es: "ya he abierto el servidor", note: "Abrir → abierto" }
+  ],
+  m16: [
+    { prompt: "Нам нужны три фото (hacer falta): Nos ___ tres fotos", es: "nos hacen falta tres fotos", note: "Три фото (мн.ч.) → hacen falta" },
+    { prompt: "Нам не хватает времени (faltar): Nos ___ tiempo", es: "nos falta tiempo", note: "Время (ед.ч.) → falta" },
+    { prompt: "Мне нравится этот стиль (gustar): Me ___ este estilo", es: "me gusta este estilo", note: "Один стиль → gusta" },
+    { prompt: "Мне нравятся эти цвета (gustar): Me ___ estos colores", es: "me gustan estos colores", note: "Цвета (мн.ч.) → gustan" },
+    { prompt: "Платье сидит на тебе идеально (quedar): El vestido te ___ perfecto", es: "el vestido te queda perfecto", note: "Платье (ед.ч.) → queda" },
+    { prompt: "У меня осталось мало жизней (quedar): Me ___ poca vida", es: "me queda poca vida", note: "Queda" },
+    { prompt: "Мне кажется, что это круто (parecer): Me ___ que está copado", es: "me parece que está copado", note: "Me parece" },
+    { prompt: "Здесь не хватает резкости (faltar): Acá ___ nitidez", es: "acá falta nitidez", note: "Falta nitidez" }
+  ],
+  m17: [
+    { prompt: "Этот фон светлее, чем другой: Este fondo es ___ claro ___ el otro", es: "este fondo es más claro que el otro", note: "Более... чем → más... que" },
+    { prompt: "Выглядит так же реально, как живая съёмка: Se ve ___ real ___ una sesión real", es: "se ve tan real como una sesión real", note: "Так же... как → tan... como" },
+    { prompt: "Этот вариант лучше: Esta opción es ___", es: "esta opción es mejor", note: "Лучше → mejor (не más bueno!)" },
+    { prompt: "Это стоит меньше, чем студия: Sale ___ que un estudio", es: "sale menos que un estudio", note: "Меньше чем → menos que" },
+    { prompt: "Кофе был вкуснейший (rico + -ísimo): El café estuvo ___", es: "el café estuvo riquísimo", note: "Rico → riquísimo" },
+    { prompt: "Игра была суперкрутой (bueno + -ísimo): El partido estuvo ___", es: "el partido estuvo buenísimo", note: "Bueno → buenísimo" },
+    { prompt: "Качество намного выше: La calidad es mucho ___", es: "la calidad es mucho mejor", note: "Mucho mejor" },
+    { prompt: "Он старше меня: Él es ___ que yo", es: "él es mayor que yo", note: "Старше → mayor" }
+  ],
+  m18: [
+    { prompt: "Вы ничего не рискуете (двойное отрицание): No arriesgan ___", es: "no arriesgan nada", note: "No + глагол + nada" },
+    { prompt: "В магазине никого нет: No hay ___ en el local", es: "no hay nadie en el local", note: "No hay nadie" },
+    { prompt: "Никогда не подводит: ___ falla", es: "nunca falla", note: "Если nunca перед глаголом, no не ставится!" },
+    { prompt: "Я тоже не знаю: Yo ___ sé", es: "yo tampoco sé", note: "Тоже не → tampoco" },
+    { prompt: "Без каких-либо проблем: Sin ___ problema", es: "sin ningún problema", note: "Ninguno перед м.р. → ningún" },
+    { prompt: "У меня нет никакой идеи: No tengo ___ idea", es: "no tengo ninguna idea", note: "Ж.р. → ninguna" },
+    { prompt: "Я никуда не иду: No voy a ___ lado", es: "no voy a ningún lado", note: "Ningún lado" },
+    { prompt: "Никто не пришёл: ___ vino", es: "nadie vino", note: "Nadie перед глаголом → без no" }
+  ],
+  m19: [
+    { prompt: "Хочу, чтобы фон был светлее (ser → Subj.): Quiero que el fondo ___ más claro", es: "quiero que el fondo sea más claro", note: "Ser в Subjuntivo → sea" },
+    { prompt: "Нужно, чтобы ты сменил позу (cambiar → Subj.): Necesito que ___ la pose", es: "necesito que cambies la pose", note: "Cambiar (vos/tú) → cambies" },
+    { prompt: "Чтобы выглядело естественно (verse → Subj.): Para que ___ natural", es: "para que se vea natural", note: "Verse → se vea" },
+    { prompt: "Хочу, чтобы у тебя был хороший день (tener → Subj.): Quiero que ___ un buen día", es: "quiero que tengas un buen día", note: "Tener → tengas" },
+    { prompt: "Чтобы не было сомнений (haber → Subj.): Para que no ___ dudas", es: "para que no haya dudas", note: "Haber в Subjuntivo → haya" },
+    { prompt: "Попрошу, чтобы он пришёл завтра (venir → Subj.): Le pido que ___ mañana", es: "le pido que venga mañana", note: "Venir → venga" },
+    { prompt: "Хочу, чтобы платье выглядело роскошно (lucir → Subj.): Quiero que el vestido ___ lujoso", es: "quiero que el vestido luzca lujoso", note: "Lucir → luzca" },
+    { prompt: "Чтобы клиенты покупали больше (comprar → Subj.): Para que los clientes ___ más", es: "para que los clientes compren más", note: "Comprar (они) → compren" }
+  ],
+  m20: [
+    { prompt: "Если вам не понравится, не платите: ___ no les gusta, no abonan nada", es: "si no les gusta no abonan nada", note: "Условие → si (без ударения!)" },
+    { prompt: "Если хочешь, сделаем тест: ___ querés, hacemos una prueba", es: "si querés hacemos una prueba", note: "Si querés..." },
+    { prompt: "Поэтому у меня есть тестовый пакет: ___ tengo un pack de prueba", es: "por eso tengo un pack de prueba", note: "Поэтому → por eso" },
+    { prompt: "Хотя идёт дождь, мы пойдём: ___ llueva, vamos a ir", es: "aunque llueva vamos a ir", note: "Хотя → aunque" },
+    { prompt: "Тогда увидимся завтра: ___ nos vemos mañana", es: "entonces nos vemos mañana", note: "Тогда → entonces" },
+    { prompt: "Однако цена очень выгодная: ___ el precio es muy bueno", es: "sin embargo el precio es muy bueno", note: "Однако → sin embargo" },
+    { prompt: "Пока я монтирую, ты делаешь обложку: ___ yo edito vos hacés la miniatura", es: "mientras yo edito vos hacés la miniatura", note: "Пока → mientras" },
+    { prompt: "Если упадёшь, начнёшь снизу: ___ te caés empezás desde abajo", es: "si te caés empezás desde abajo", note: "Si + настоящее время" }
+  ]
+};
+
+/* ==========================================================================
+   3. УМНЫЙ ГЕНЕРАТОР 30 НОВЫХ ЗАДАНИЙ ИЗ ВАШИХ СЛОВАРЕЙ (WORDS.JSON)
+   ========================================================================== */
+const STORE_KEY = "grammar_pro_py_v1";
+const ALL_MODULES = ["m1","m2","m3","m4","m5","m6","m7","m8","m9","m10","m11","m12","m13","m14","m15","m16","m17","m18","m19","m20"];
+
+let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+  stars: 0,
+  completed: {},
+  usedKeys: {}
+};
+
+let externalDict = [];
+let sessionPool = [];
+let currentIdx = 0;
+let okCount = 0;
+let totalCount = 0;
+let repeatQueue = [];
+let currentItem = null;
+let isAnswered = false;
+let theoryOpen = true;
+
+function saveState() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  updateHeaderUI();
+}
+
+function normalize(str) {
+  return String(str || "")
+    .trim()
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[¡¿]/g, "").trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "es-419";
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleTheory() {
+  theoryOpen = !theoryOpen;
+  document.getElementById("grammarTheory").classList.toggle("hidden", !theoryOpen);
+  document.getElementById("theoryArrow").textContent = theoryOpen ? "▼" : "▶";
+}
+
+function updateHeaderUI() {
+  document.getElementById("starCountBadge").textContent = state.stars || 0;
+  document.getElementById("dictCountBadge").textContent = externalDict.length;
+  const doneCount = ALL_MODULES.filter(m => state.completed[m]).length;
+  document.getElementById("moduleProgressBadge").textContent = "Пройдено модулей: " + doneCount + "/20";
+
+  const mod = document.getElementById("moduleSelect").value;
+  const isDone = Boolean(state.completed[mod]);
+  const banner = document.getElementById("banner-main");
+  const label = document.getElementById("statusLabel-main");
+
+  if (isDone) {
+    banner.className = "section-banner banner-done";
+    label.textContent = "✅ МОДУЛЬ ЗАВЕРШЁН";
+  } else {
+    banner.className = "section-banner banner-open";
+    label.textContent = "🔓 МОДУЛЬ ОТКРЫТ";
+  }
+  document.getElementById("reviewNotice").classList.toggle("hidden", !isDone);
+}
+
+// Генератор динамических задач из загруженных слов (spanish-py + spanish-teen)
+function buildDynamicTasksForModule(mod) {
+  const generated = [];
+  if (!externalDict.length) return generated;
+
+  // Извлекаем чистые существительные с артиклями (el/la/los/las + слово)
+  const nouns = [];
+  externalDict.forEach(item => {
+    const firstPart = item.es.split("/")[0].trim();
+    const match = firstPart.match(/^(el|la|los|las)\s+([a-záéíóúñ]+)$/i);
+    if (match) {
+      nouns.push({ art: match[1].toLowerCase(), word: match[2].toLowerCase(), ru: item.ru.split("/")[0].trim() });
+    }
+  });
+
+  // Перемешиваем слова из словаря
+  const shuffledNouns = nouns.sort(() => Math.random() - 0.5);
+
+  shuffledNouns.forEach(n => {
+    if (mod === "m1") {
+      generated.push({
+        key: "m1_" + n.word,
+        prompt: "Поставь конкретный артикль (el/la/los/las): ___ " + n.word + " (" + n.ru + ")",
+        es: n.art + " " + n.word,
+        note: "Из вашего словаря: " + n.art + " " + n.word
+      });
+    } else if (mod === "m2") {
+      const isFem = n.art === "la" || n.art === "las";
+      const isPl = n.art === "los" || n.art === "las";
+      const adj = isFem ? (isPl ? "nuevas" : "nueva") : (isPl ? "nuevos" : "nuevo");
+      generated.push({
+        key: "m2_" + n.word,
+        prompt: "Согласуй слово «новый» (nuevo): " + n.art + " " + n.word + " ___ (" + n.ru + ")",
+        es: n.art + " " + n.word + " " + adj,
+        note: "Род и число по артиклю «" + n.art + "» → " + adj
+      });
+    } else if (mod === "m5") {
+      const isPl = n.art === "los" || n.art === "las";
+      const verb = isPl ? "están" : "está";
+      const adj = (n.art === "la" || n.art === "las") ? (isPl ? "listas" : "lista") : (isPl ? "listos" : "listo");
+      generated.push({
+        key: "m5_" + n.word,
+        prompt: "Вставь форму estar (готовый сейчас): " + n.art + " " + n.word + " ___ " + adj + " (" + n.ru + ")",
+        es: n.art + " " + n.word + " " + verb + " " + adj,
+        note: "Временное состояние готовности → " + verb
+      });
+    } else if (mod === "m6") {
+      if (n.art === "el") {
+        generated.push({
+          key: "m6_" + n.word,
+          prompt: "Направление (a + el = al): Voy ___ " + n.word + " (" + n.ru + ")",
+          es: "voy al " + n.word,
+          note: "Слияние a + el → al"
+        });
+      } else if (n.art === "la") {
+        generated.push({
+          key: "m6_" + n.word,
+          prompt: "Направление (ж.р.): Voy ___ " + n.word + " (" + n.ru + ")",
+          es: "voy a la " + n.word,
+          note: "Перед la не сливается → a la"
+        });
+      }
+    } else if (mod === "m10") {
+      const poss = n.art === "el" ? "nuestro" : n.art === "la" ? "nuestra" : n.art === "los" ? "nuestros" : "nuestras";
+      generated.push({
+        key: "m10_" + n.word,
+        prompt: "Скажи «наш / наша / наши»: ___ " + n.word + " (" + n.ru + ")",
+        es: poss + " " + n.word,
+        note: "Согласование слова «наш» по роду и числу → " + poss
+      });
+    } else if (mod === "m16") {
+      const isPl = n.art === "los" || n.art === "las";
+      const verb = isPl ? "faltan" : "falta";
+      generated.push({
+        key: "m16_" + n.word,
+        prompt: "Скажи «нам не хватает / нужен»: Nos ___ " + n.art + " " + n.word + " (" + n.ru + ")",
+        es: "nos " + verb + " " + n.art + " " + n.word,
+        note: (isPl ? "Мн.ч. → faltan" : "Ед.ч. → falta")
+      });
+    }
+  });
+
+  // Для остальных модулей подмешиваем живые фразы из словарей, содержащие нужные грамматические маркеры
+  const markers = {
+    m3: /\b(tenés|podés|querés|sabés|jugás|grabás|vivís|vas|sos)\b/i,
+    m4: /\b(mirá|decime|pasame|mandame|probá|agregame|seguí|doblá|vení|elegí|poné)\b/i,
+    m7: /\b(por|para)\b/i,
+    m8: /\b(me|te|se|nos)\s+[a-záéíóúñ]+/i,
+    m9: /\b(lo|la|los|las|le|les|te lo|se lo)\b/i,
+    m11: /\b(voy a|vas a|va a|vamos a|van a)\b/i,
+    m12: /[a-záéíóúñ]+(aré|arás|ará|aremos|arán|eré|erá|iré|irá)\b/i,
+    m13: /\b(ya|ayer)\b/i,
+    m14: /[a-záéíóúñ]+(aba|abas|ábamos|aban|ía|ías|íamos|ían)\b/i,
+    m15: /\b(estoy|está|estamos|he|has|ha|hemos)\s+[a-záéíóúñ]+(ando|iendo|ado|ido|hecho|visto)\b/i,
+    m17: /\b(más|menos|mejor|peor|tan|ísimo|ísima)\b/i,
+    m18: /\b(nada|nadie|nunca|tampoco|ningún|ninguna)\b/i,
+    m19: /\b(quiero que|necesito que|para que)\b/i,
+    m20: /\b(si|aunque|entonces|por eso|sin embargo|mientras)\b/i
+  };
+
+  if (markers[mod]) {
+    const matchingPhrases = externalDict
+      .filter(w => w.type === "phrase" && markers[mod].test(w.es) && w.es.length <= 75)
+      .sort(() => Math.random() - 0.5);
+
+    matchingPhrases.forEach((p, i) => {
+      generated.push({
+        key: mod + "_phr_" + normalize(p.es),
+        prompt: "Переведи живую фразу: «" + p.ru + "»",
+        es: p.es,
+        note: p.note || "Фраза из вашего словаря"
+      });
+    });
+  }
+
+  return generated;
+}
+
+function build30Session(mod) {
+  const core = (CORE_TASKS[mod] || []).map((t, i) => ({ ...t, key: mod + "_core_" + i }));
+  const dynamic = buildDynamicTasksForModule(mod);
+  const used = new Set(state.usedKeys[mod] || []);
+
+  // Сначала берём те задания, которые ещё не решались в прошлых сессиях
+  const freshDynamic = dynamic.filter(d => !used.has(d.key));
+  const oldDynamic = dynamic.filter(d => used.has(d.key));
+
+  let combined = [...core, ...freshDynamic];
+  if (combined.length < 30) {
+    combined = [...combined, ...oldDynamic];
+  }
+  // Если всё ещё меньше 30 (пока словари не загрузились), дублируем core с перемешиванием
+  while (combined.length < 30 && core.length > 0) {
+    combined = [...combined, ...core];
+  }
+
+  return combined.slice(0, 30);
+}
+
+function selectModule() {
+  const mod = document.getElementById("moduleSelect").value;
+  document.getElementById("grammarTheory").innerHTML = THEORY_20[mod];
+  sessionPool = build30Session(mod);
+  currentIdx = 0;
+  okCount = 0;
+  totalCount = 0;
+  repeatQueue = [];
+  updateHeaderUI();
+  loadQuestion();
+}
+
+function refreshSession() {
+  selectModule();
+}
+
+function loadQuestion() {
+  const mod = document.getElementById("moduleSelect").value;
+  let fromQueue = false;
+
+  if (repeatQueue.length > 0) {
+    repeatQueue.forEach(q => q.countdown--);
+    const readyIdx = repeatQueue.findIndex(q => q.countdown <= 0);
+    if (readyIdx !== -1) {
+      currentItem = repeatQueue.splice(readyIdx, 1)[0].item;
+      fromQueue = true;
+    }
+  }
+
+  if (!fromQueue) {
+    if (currentIdx >= sessionPool.length) currentIdx = 0;
+    currentItem = sessionPool[currentIdx];
+  }
+
+  isAnswered = false;
+  document.getElementById("repeatBadge").classList.toggle("hidden", !fromQueue);
+  document.getElementById("retypeBox").classList.add("hidden");
+  document.getElementById("gramFeedback").className = "feedback";
+
+  const inp = document.getElementById("gramInput");
+  inp.value = "";
+  inp.disabled = false;
+  document.getElementById("checkBtn").classList.remove("hidden");
+
+  document.getElementById("gramPrompt").textContent = currentItem.prompt;
+  document.getElementById("gramHint").textContent = "Напиши или продиктуй ответ по-испански (регистр и знаки не важны)";
+
+  const acc = totalCount ? Math.round((okCount / totalCount) * 100) : 100;
+  document.getElementById("progText").textContent = "Задание " + (currentIdx + 1) + "/30";
+  document.getElementById("accText").textContent = "Точность: " + acc + "% (нужно ≥ 90%)";
+  document.getElementById("progFill").style.width = Math.round((currentIdx / 30) * 100) + "%";
+}
+
+function checkAnswer() {
+  if (isAnswered) return;
+  const inp = document.getElementById("gramInput");
+  if (!inp.value.trim()) return;
+
+  const mod = document.getElementById("moduleSelect").value;
+  const isOk = normalize(inp.value) === normalize(currentItem.es);
+
+  isAnswered = true;
+  inp.disabled = true;
+  document.getElementById("checkBtn").classList.add("hidden");
+
+  totalCount++;
+  if (!state.completed[mod]) {
+    if (isOk) state.stars = (state.stars || 0) + 1;
+    else state.stars = Math.max(0, (state.stars || 0) - 1);
+  }
+
+  // Запоминаем ключ решённой карточки, чтобы при следующем заходе брать новые слова
+  if (currentItem.key) {
+    if (!state.usedKeys[mod]) state.usedKeys[mod] = [];
+    if (!state.usedKeys[mod].includes(currentItem.key)) {
+      state.usedKeys[mod].push(currentItem.key);
+    }
+  }
+
+  if (isOk) {
+    okCount++;
+    const starText = state.completed[mod] ? "" : " (+1 ⭐)";
+    const fb = document.getElementById("gramFeedback");
+    fb.className = "feedback ok";
+    document.getElementById("fbTitle").textContent = "✅ Верно!" + starText;
+    document.getElementById("fbDetail").innerHTML = "Правильно: <b>" + currentItem.es + "</b><br><i>" + currentItem.note + "</i>";
+    speakText(currentItem.es);
+    saveState();
+  } else {
+    speakText(currentItem.es);
+    document.getElementById("retypeBox").classList.remove("hidden");
+    document.getElementById("retypeTarget").textContent = currentItem.es;
+    const rInp = document.getElementById("retypeInput");
+    rInp.value = "";
+    rInp.focus();
+    repeatQueue.push({ item: currentItem, countdown: 10 });
+    saveState();
+  }
+}
+
+function confirmRetype() {
+  const rInp = document.getElementById("retypeInput");
+  if (normalize(rInp.value) !== normalize(currentItem.es)) {
+    alert("Повтори правильный ответ точно так, как написано выше!");
+    return;
+  }
+  document.getElementById("retypeBox").classList.add("hidden");
+  nextQuestion();
+}
+
+function nextQuestion() {
+  const mod = document.getElementById("moduleSelect").value;
+  currentIdx++;
+
+  if (currentIdx >= 30 && repeatQueue.length === 0) {
+    const acc = Math.round((okCount / (totalCount || 1)) * 100);
+    if (acc >= 90) {
+      state.completed[mod] = true;
+      saveState();
+      alert("🏆 Модуль пройден! Точность " + acc + "%. Можешь переходить к следующему модулю или нажать «Новые 30» для тренировки на новых словах.");
+    } else {
+      alert("Блок из 30 заданий завершён с точностью " + acc + "%. Для статуса «Завершён» нужно ≥ 90%. Запускаем свежие 30 заданий!");
+    }
+    selectModule();
+    return;
+  }
+  loadQuestion();
+}
+
+// Автоматическая подгрузка слов из обоих ваших словарей на GitHub (spanish-py + spanish-teen)
+Promise.all([
+  fetch("https://github.io" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("https://github.io" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => [])
+]).then(([pyWords, teenWords]) => {
+  const seen = new Set();
+  [...pyWords, ...teenWords].forEach(w => {
+    if (w && w.es && w.ru) {
+      const k = normalize(w.es);
+      if (!seen.has(k)) {
+        seen.add(k);
+        externalDict.push(w);
+      }
+    }
+  });
+  updateHeaderUI();
+  selectModule();
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+
+selectModule();
+</script>
+</body>
+</html>
