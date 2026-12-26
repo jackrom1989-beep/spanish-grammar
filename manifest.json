@@ -1,0 +1,16 @@
+{
+  "name": "Español PY — Grammar Pro (20 Модулей)",
+  "short_name": "Grammar PY",
+  "start_url": "/spanish-grammar/",
+  "scope": "/spanish-grammar/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "300x300",
+      "type": "image/png"
+    }
+  ]
+}
