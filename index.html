@@ -109,10 +109,19 @@
 <header>
   <div class="header-top">
     <div class="logo">🇵🇾 Grammar Pro (20 модулей)</div>
-    <div class="badges-row">
-      <div class="star-badge">⭐ <span id="starCountBadge">0</span></div>
-      <div class="badge-total">Словарь: <span id="dictCountBadge">0</span></div>
-    </div>
+         <div class="badges-row">
+        <div class="star-badge">⭐ <span id="starCountBadge">0</span></div>
+        <div class="badge-total">Словарь: <span id="dictCountBadge">0</span></div>
+        <div class="badge-total" onclick="toggleStatsModal()" style="cursor:pointer; background:rgba(37,99,235,0.35); border-color:#60a5fa;">📊 Статистика</div>
+      </div>
+<div id="statsPanel" class="card hidden" style="max-width:680px; margin:12px auto 0; border:2px solid #2563eb;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h3 style="margin:0; font-size:16px; color:#1e3a8a;">📊 Статистика по всем 20 модулям</h3>
+    <button onclick="toggleStatsModal()" style="background:#e2e8f0; border:none; border-radius:8px; padding:5px 10px; font-weight:800; cursor:pointer;">✕ Закрыть</button>
+  </div>
+  <div id="statsOverallSummary" style="font-size:13px; font-weight:800; color:#334155; margin-bottom:10px;"></div>
+  <div id="statsListContainer" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+</div>
   </div>
 </header>
 
@@ -593,13 +602,13 @@ const CORE_TASKS = {
 /* ==========================================================================
    3. УМНЫЙ ГЕНЕРАТОР 30 НОВЫХ ЗАДАНИЙ ИЗ ВАШИХ СЛОВАРЕЙ (WORDS.JSON)
    ========================================================================== */
-const STORE_KEY = "grammar_pro_py_v1";
-const ALL_MODULES = ["m1","m2","m3","m4","m5","m6","m7","m8","m9","m10","m11","m12","m13","m14","m15","m16","m17","m18","m19","m20"];
-
+const STORE_KEY = "espanol_grammar_pro_20_v1";
 let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
   stars: 0,
   completed: {},
-  usedKeys: {}
+  usedKeys: {},
+  modStats: {},
+  activeSession: null
 };
 
 let externalDict = [];
@@ -607,20 +616,35 @@ let sessionPool = [];
 let currentIdx = 0;
 let okCount = 0;
 let totalCount = 0;
-let repeatQueue = [];
 let currentItem = null;
 let isAnswered = false;
-let theoryOpen = true;
+let repeatQueue = [];
 
 function saveState() {
   localStorage.setItem(STORE_KEY, JSON.stringify(state));
   updateHeaderUI();
 }
 
+function saveCurrentSession() {
+  const mod = document.getElementById("moduleSelect").value;
+  state.activeSession = {
+    mod: mod,
+    sessionPool: sessionPool,
+    currentIdx: currentIdx,
+    okCount: okCount,
+    totalCount: totalCount,
+    repeatQueue: repeatQueue
+  };
+  saveState();
+}
+
 function normalize(str) {
+  const cyrMap = { 'а':'a', 'е':'e', 'о':'o', 'р':'p', 'с':'c', 'у':'y', 'х':'x', 'і':'i' };
   return String(str || "")
+    .replace(/[\u00A0\u00AD\u200B-\u200D\uFEFF]/g, " ")
     .trim()
     .toLocaleLowerCase("es")
+    .replace(/[аеорсухі]/g, ch => cyrMap[ch] || ch)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9\s]/g, " ")
@@ -634,38 +658,89 @@ function speakText(text) {
   const clean = text.replace(/[¡¿]/g, "").trim();
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = "es-419";
-  u.rate = 0.95;
+  u.rate = 0.94;
   window.speechSynthesis.speak(u);
 }
 
-function toggleTheory() {
-  theoryOpen = !theoryOpen;
-  document.getElementById("grammarTheory").classList.toggle("hidden", !theoryOpen);
-  document.getElementById("theoryArrow").textContent = theoryOpen ? "▼" : "▶";
-}
-
 function updateHeaderUI() {
-  document.getElementById("starCountBadge").textContent = state.stars || 0;
-  document.getElementById("dictCountBadge").textContent = externalDict.length;
-  const doneCount = ALL_MODULES.filter(m => state.completed[m]).length;
-  document.getElementById("moduleProgressBadge").textContent = "Пройдено модулей: " + doneCount + "/20";
+  if (!state.modStats) state.modStats = {};
+  document.getElementById("starCount").textContent = state.stars || 0;
+  document.getElementById("dictCount").textContent = externalDict.length;
 
-  const mod = document.getElementById("moduleSelect").value;
-  const isDone = Boolean(state.completed[mod]);
-  const banner = document.getElementById("banner-main");
-  const label = document.getElementById("statusLabel-main");
+  const sel = document.getElementById("moduleSelect");
+  Array.from(sel.options).forEach(opt => {
+    const clean = opt.textContent.replace(/^✅\s*/, "").replace(/\s*—\s*[\d]+%\s*\(\d+\/\d+\)$/, "");
+    const st = state.modStats[opt.value];
+    let suffix = "";
+    if (st && st.total > 0) {
+      const pct = Math.round((st.ok / st.total) * 100);
+      suffix = " — " + pct + "% (" + st.ok + "/" + st.total + ")";
+    }
+    opt.textContent = (state.completed[opt.value] ? "✅ " : "") + clean + suffix;
+  });
 
-  if (isDone) {
-    banner.className = "section-banner banner-done";
-    label.textContent = "✅ МОДУЛЬ ЗАВЕРШЁН";
+  const mod = sel.value;
+  const badge = document.getElementById("modStatusBadge");
+  if (state.completed[mod]) {
+    badge.textContent = "✅ ЗАВЕРШЁН";
+    badge.style.background = "#dcfce7";
+    badge.style.color = "#15803d";
   } else {
-    banner.className = "section-banner banner-open";
-    label.textContent = "🔓 МОДУЛЬ ОТКРЫТ";
+    badge.textContent = "ОТКРЫТ";
+    badge.style.background = "#fef3c7";
+    badge.style.color = "#b45309";
   }
-  document.getElementById("reviewNotice").classList.toggle("hidden", !isDone);
+
+  if (!document.getElementById("statsPanel").classList.contains("hidden")) {
+    renderStatsPanel();
+  }
 }
 
-// Генератор динамических задач из загруженных слов (с полным переводом на русском)
+function toggleStatsModal() {
+  const panel = document.getElementById("statsPanel");
+  panel.classList.toggle("hidden");
+  if (!panel.classList.contains("hidden")) {
+    renderStatsPanel();
+  }
+}
+
+function renderStatsPanel() {
+  if (!state.modStats) state.modStats = {};
+  const sel = document.getElementById("moduleSelect");
+  const container = document.getElementById("statsListContainer");
+  container.innerHTML = "";
+
+  let grandOk = 0;
+  let grandTotal = 0;
+
+  Array.from(sel.options).forEach(opt => {
+    const modKey = opt.value;
+    const title = opt.textContent.replace(/^✅\s*/, "").replace(/\s*—\s*[\d]+%\s*\(\d+\/\d+\)$/, "");
+    const st = state.modStats[modKey] || { ok: 0, total: 0 };
+    grandOk += st.ok;
+    grandTotal += st.total;
+
+    const pct = st.total > 0 ? Math.round((st.ok / st.total) * 100) : 0;
+    const barColor = st.total === 0 ? "#cbd5e1" : (pct >= 90 ? "#16a34a" : (pct >= 70 ? "#f59e0b" : "#dc2626"));
+    const statLabel = st.total > 0 ? (pct + "% (" + st.ok + " из " + st.total + ")") : "Ещё не решался";
+
+    container.innerHTML +=
+      '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px;">' +
+        '<div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#1e293b; margin-bottom:4px;">' +
+          '<span>' + title + '</span>' +
+          '<span style="color:' + barColor + ';">' + statLabel + '</span>' +
+        '</div>' +
+        '<div style="height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden;">' +
+          '<div style="height:100%; width:' + pct + '%; background:' + barColor + '; transition:width 0.3s;"></div>' +
+        '</div>' +
+      '</div>';
+  });
+
+  const overallPct = grandTotal > 0 ? Math.round((grandOk / grandTotal) * 100) : 0;
+  document.getElementById("statsOverallSummary").textContent =
+    "Общая точность по всем темам: " + overallPct + "% (" + grandOk + " верных из " + grandTotal + " ответов)";
+}
+
 function buildDynamicTasksForModule(mod) {
   const generated = [];
   if (!externalDict.length) return generated;
@@ -796,7 +871,6 @@ function build30Session(mod) {
   const freshDynamic = dynamic.filter(d => !used.has(d.key));
   const oldDynamic = dynamic.filter(d => used.has(d.key));
 
-  // Ставим свежие задания из вашего словаря первыми, а эталонные добавляем в конец
   let combined = [...freshDynamic, ...core];
   if (combined.length < 30) {
     combined = [...combined, ...oldDynamic];
@@ -815,7 +889,7 @@ function selectModule() {
   okCount = 0;
   totalCount = 0;
   repeatQueue = [];
-  updateHeaderUI();
+  saveCurrentSession();
   loadQuestion();
 }
 
@@ -824,7 +898,6 @@ function refreshSession() {
 }
 
 function loadQuestion() {
-  const mod = document.getElementById("moduleSelect").value;
   let fromQueue = false;
 
   if (repeatQueue.length > 0) {
@@ -872,6 +945,11 @@ function checkAnswer() {
   document.getElementById("checkBtn").classList.add("hidden");
 
   totalCount++;
+  if (!state.modStats) state.modStats = {};
+  if (!state.modStats[mod]) state.modStats[mod] = { ok: 0, total: 0 };
+  state.modStats[mod].total++;
+  if (isOk) state.modStats[mod].ok++;
+
   if (!state.completed[mod]) {
     if (isOk) state.stars = (state.stars || 0) + 1;
     else state.stars = Math.max(0, (state.stars || 0) - 1);
@@ -892,16 +970,16 @@ function checkAnswer() {
     document.getElementById("fbTitle").textContent = "✅ Верно!" + starText;
     document.getElementById("fbDetail").innerHTML = "Правильно: <b>" + currentItem.es + "</b><br><i>" + currentItem.note + "</i>";
     speakText(currentItem.es);
-    saveState();
+    saveCurrentSession();
   } else {
     speakText(currentItem.es);
     document.getElementById("retypeBox").classList.remove("hidden");
-    document.getElementById("retypeTarget").innerHTML = currentItem.es + "<br><span style='font-size:13px; font-weight:600; color:#78350f;'>" + currentItem.note + "</span>";
+    document.getElementById("retypeTarget").textContent = currentItem.es;
     const rInp = document.getElementById("retypeInput");
     rInp.value = "";
     rInp.focus();
     repeatQueue.push({ item: currentItem, countdown: 10 });
-    saveState();
+    saveCurrentSession();
   }
 }
 
@@ -922,17 +1000,39 @@ function nextQuestion() {
     const acc = Math.round((okCount / (totalCount || 1)) * 100);
     if (acc >= 90) {
       state.completed[mod] = true;
+      state.activeSession = null;
       saveState();
       alert("🎉 Модуль пройден! Точность " + acc + "%. Можешь переходить к следующему модулю или нажать «Новые 30» для тренировки на новых словах.");
     } else {
+      state.activeSession = null;
+      saveState();
       alert("Блок из 30 заданий завершён с точностью " + acc + "%. Для статуса «Завершён» нужно ≥ 90%. Запускаем свежие 30 заданий!");
     }
     selectModule();
     return;
   }
+  saveCurrentSession();
   loadQuestion();
 }
 
+// Инициализация при запуске (сначала восстанавливаем незавершённую сессию, если она есть)
+function initApp() {
+  const saved = state.activeSession;
+  if (saved && saved.mod && Array.isArray(saved.sessionPool) && saved.sessionPool.length > 0) {
+    const sel = document.getElementById("moduleSelect");
+    sel.value = saved.mod;
+    document.getElementById("grammarTheory").innerHTML = THEORY_20[saved.mod];
+    sessionPool = saved.sessionPool;
+    currentIdx = saved.currentIdx || 0;
+    okCount = saved.okCount || 0;
+    totalCount = saved.totalCount || 0;
+    repeatQueue = saved.repeatQueue || [];
+    updateHeaderUI();
+    loadQuestion();
+  } else {
+    selectModule();
+  }
+}
 
 // Загрузка локального словаря words.json из этого же репозитория
 fetch("words.json?v=" + Date.now())
@@ -949,16 +1049,17 @@ fetch("words.json?v=" + Date.now())
       }
     });
     updateHeaderUI();
-    selectModule();
+    if (!state.activeSession || !state.activeSession.totalCount) {
+      selectModule();
+    }
   })
   .catch(() => {});
-
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
 
-selectModule();
+initApp();
 </script>
 </body>
 </html>
