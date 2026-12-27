@@ -666,8 +666,14 @@ function speakText(text) {
 
 function updateHeaderUI() {
   if (!state.modStats) state.modStats = {};
-  document.getElementById("starCount").textContent = state.stars || 0;
-  document.getElementById("dictCount").textContent = externalDict.length;
+  const starEl = document.getElementById("starCountBadge") || document.getElementById("starCount");
+  const dictEl = document.getElementById("dictCountBadge") || document.getElementById("dictCount");
+  if (starEl) starEl.textContent = state.stars || 0;
+  if (dictEl) dictEl.textContent = externalDict.length;
+
+  const doneCount = Object.values(state.completed || {}).filter(Boolean).length;
+  const progBadge = document.getElementById("moduleProgressBadge");
+  if (progBadge) progBadge.textContent = "Пройдено модулей: " + doneCount + "/20";
 
   const sel = document.getElementById("moduleSelect");
   Array.from(sel.options).forEach(opt => {
@@ -682,18 +688,20 @@ function updateHeaderUI() {
   });
 
   const mod = sel.value;
-  const badge = document.getElementById("modStatusBadge");
-  if (state.completed[mod]) {
-    badge.textContent = "✅ ЗАВЕРШЁН";
-    badge.style.background = "#dcfce7";
-    badge.style.color = "#15803d";
-  } else {
-    badge.textContent = "ОТКРЫТ";
-    badge.style.background = "#fef3c7";
-    badge.style.color = "#b45309";
+  const banner = document.getElementById("banner-main");
+  const label = document.getElementById("statusLabel-main");
+  if (banner && label) {
+    if (state.completed[mod]) {
+      banner.className = "section-banner banner-done";
+      label.textContent = "✅ МОДУЛЬ ЗАВЕРШЁН";
+    } else {
+      banner.className = "section-banner banner-open";
+      label.textContent = "🔓 МОДУЛЬ ОТКРЫТ";
+    }
   }
 
-  if (!document.getElementById("statsPanel").classList.contains("hidden")) {
+  const statsPanel = document.getElementById("statsPanel");
+  if (statsPanel && !statsPanel.classList.contains("hidden")) {
     renderStatsPanel();
   }
 }
